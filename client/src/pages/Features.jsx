@@ -14,9 +14,9 @@ import { IoMdDoneAll } from "react-icons/io";
 import { RiProgress5Line } from "react-icons/ri";
 import { BsArrowReturnRight } from "react-icons/bs";
 import { useAuth } from "../context/AuthContext";
-import image1 from "../assets/image1.png";
-import image2 from "../assets/image2.png";
-import image3 from "../assets/image3.png";
+import image1 from "../assets/image1.webp";
+import image2 from "../assets/image2.webp";
+import image3 from "../assets/image3.webp";
 import FeatureCard from "../components/FeatureCard";
 
 const CoreFeatures = [
