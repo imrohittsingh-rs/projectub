@@ -61,6 +61,7 @@ const Navbar = () => {
           className="flex items-center gap-2.5 group focus:outline-none"
         >
           <img
+            id="navbar-brand-logo"
             src="/assets/logo.svg"
             alt="Projectub"
             className="h-9 w-9 object-contain"

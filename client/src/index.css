@@ -189,3 +189,7 @@ body {
   }
 }
 
+[data-intro-playing="true"] #navbar-brand-logo {
+  opacity: 0;
+}
+
