@@ -12,7 +12,7 @@ import { FAST_TRANSITION } from '../utils/motion'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getProjectById, getProjectMembers } from '../services/projectService'
-import Loader from './Loadingspinner'
+import { ProjectDetailsSkeleton } from './Skeletons'
 import TasksTab from './project-details/TasksTab'
 import MembersTab from './project-details/MembersTab'
 import NotesTab from './project-details/NotesTab'
@@ -61,7 +61,7 @@ const ProjectDetails = () => {
     return () => { active = false }
   }, [projectId, user?._id])
 
-  if (loading) return <Loader />
+  if (loading) return <ProjectDetailsSkeleton />
 
   if (error || !project) {
     return (

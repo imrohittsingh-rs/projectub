@@ -3,7 +3,7 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion as Motion } from 'motion/react';
 
 import { useAuth } from '../context/AuthContext';
-import Loadingspinner from '../components/Loadingspinner';
+import { AppPageSkeleton } from '../components/Skeletons';
 import { PAGE_MOTION } from '../utils/motion';
 import Login from '../pages/Login';
 import Signup from '../pages/Signup';
@@ -21,7 +21,7 @@ import Contact from '../pages/Contact';
 const LandingRoute = () => {
   const { user, loading } = useAuth();
 
-  if (loading) return <Loadingspinner />;
+  if (loading) return <AppPageSkeleton />;
   if (user) return <Navigate to="/dashboard" replace />;
 
   return <Home />;

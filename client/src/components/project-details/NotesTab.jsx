@@ -11,7 +11,7 @@ import {
   updateNote,
   deleteNote,
 } from "../../services/noteService";
-import Loader from "../Loadingspinner";
+import { NotesTabSkeleton } from "../Skeletons";
 import ConfirmDialog from "../ConfirmDialog";
 import { ActionBtn, Textarea } from "./shared";
 import toast from "../../utils/toast.js";
@@ -93,7 +93,7 @@ const NotesTab = ({ projectId, userRole }) => {
     }
   };
 
-  if (loading) return <Loader />;
+  if (loading) return <NotesTabSkeleton />;
 
   return (
     <div>

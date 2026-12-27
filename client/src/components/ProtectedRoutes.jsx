@@ -1,6 +1,6 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import Loadingspinner from "./Loadingspinner";
+import { AppPageSkeleton } from "./Skeletons";
 
 const PROTECTED_PREFIXES = ["/dashboard", "/tasks", "/projects", "/profile", "/team"];
 
@@ -17,7 +17,7 @@ const ProtectedRoutes = ({ children }) => {
   }
 
   if (loading) {
-    return <Loadingspinner />;
+    return <AppPageSkeleton />;
   }
 
   if (!user) {

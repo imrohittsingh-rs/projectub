@@ -7,7 +7,7 @@ import {
 } from "../components/icons";
 import ReturnRightArrow from "../components/ReturnRightArrow";
 import Sidebar from "../components/Sidebar";
-import Loader from "../components/Loadingspinner";
+import { AllTasksRowsSkeleton } from "../components/Skeletons";
 import Dropdown from "../components/Dropdown";
 import { getProjects } from "../services/projectService";
 import { getTasks } from "../services/taskService";
@@ -187,7 +187,7 @@ const AllTasks = () => {
             aria-label="Tasks"
           >
             {loading ? (
-              <Loader />
+              <AllTasksRowsSkeleton />
             ) : filteredTasks.length ? (
               <div className="divide-y divide-[#f2f2f2]">
                 {filteredTasks.map((task) => (

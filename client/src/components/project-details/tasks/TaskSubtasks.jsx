@@ -6,6 +6,7 @@ import {
   PlusIcon,
 } from "../../icons";
 import CelebrationBurst from "../../CelebrationBurst";
+import { SubtasksSkeleton } from "../../Skeletons";
 import { FAST_TRANSITION } from "../../../utils/motion";
 
 const TaskSubtasks = ({
@@ -70,7 +71,7 @@ const TaskSubtasks = ({
       </div>
 
       {isLoading ? (
-        <p className="py-4 text-sm text-[#8f8f8f]">Loading subtasks...</p>
+        <SubtasksSkeleton />
       ) : subtasks.length > 0 ? (
         <ul className="space-y-2.5">
           {subtasks.map((st) => (

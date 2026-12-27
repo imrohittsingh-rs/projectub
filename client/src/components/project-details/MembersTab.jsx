@@ -10,7 +10,7 @@ import {
   updateMemberRole,
   deleteMember,
 } from "../../services/projectService";
-import Loader from "../Loadingspinner";
+import { MembersTabSkeleton } from "../Skeletons";
 import ConfirmDialog from "../ConfirmDialog";
 import Dropdown from "../Dropdown";
 import { ActionBtn, Input } from "./shared";
@@ -114,7 +114,7 @@ const MembersTab = ({ projectId, userRole, currentUserId, projectCreatedBy }) =>
     }
   };
 
-  if (loading) return <Loader />;
+  if (loading) return <MembersTabSkeleton />;
 
   return (
     <div>

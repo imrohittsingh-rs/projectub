@@ -8,7 +8,7 @@ import {
 } from "../components/icons";
 import { Link, useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
-import Loader from "../components/Loadingspinner";
+import { DashboardSkeleton } from "../components/Skeletons";
 import CreateProjectModal from "../components/CreateProjectModal";
 import ReturnRightArrow from "../components/ReturnRightArrow";
 import { AvatarCircles } from "../components/AvatarCircles";
@@ -218,7 +218,7 @@ const Dashboard = () => {
   );
 
   if (loading || isLoading) {
-    return <Loader />;
+    return <DashboardSkeleton />;
   }
 
   return (

@@ -12,7 +12,7 @@ import {
   deleteSubTask,
   getTaskById,
 } from "../../services/taskService";
-import Loader from "../Loadingspinner";
+import { TasksTabSkeleton } from "../Skeletons";
 import ConfirmDialog from "../ConfirmDialog";
 import { ActionBtn } from "./shared";
 import toast from "../../utils/toast.js";
@@ -232,7 +232,7 @@ const TasksTab = ({ projectId, members, userRole }) => {
 
   const stats = useMemo(() => getTaskStats(tasks), [tasks]);
 
-  if (loading) return <Loader />;
+  if (loading) return <TasksTabSkeleton />;
 
   return (
     <div>

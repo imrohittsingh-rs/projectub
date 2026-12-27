@@ -19,7 +19,7 @@ import {
   getProjects,
 } from '../services/projectService'
 import { getTasks } from '../services/taskService'
-import LoadingSpinner from '../components/Loadingspinner'
+import { TeamMembersSkeleton } from '../components/Skeletons'
 import toast from '../utils/toast.js'
 import { ROLE_OPTIONS, formatRoleLabel, getAvatarUrl } from '../utils/user'
 
@@ -259,9 +259,7 @@ const Team = () => {
             aria-label="Team members"
           >
             {loading ? (
-              <div className="flex items-center justify-center gap-2 rounded-[12px] border border-[#ebebeb] bg-white px-4 py-12 text-sm text-[#8f8f8f]">
-                <LoadingSpinner className="h-4 w-4" /> Loading team...
-              </div>
+              <TeamMembersSkeleton />
             ) : visibleMembers.length ? (
               <div className="space-y-3">
                 {visibleMembers.map((member) => {
