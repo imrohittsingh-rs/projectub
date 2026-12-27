@@ -29,6 +29,14 @@ const taskSchema = new Schema(
       enum: AvailableTaskStatus,
       default: TaskStatus.TODO,
     },
+    startDate: {
+      type: Date,
+      default: null,
+    },
+    dueDate: {
+      type: Date,
+      default: null,
+    },
     attachments: {
       type: [
         {
@@ -44,5 +52,8 @@ const taskSchema = new Schema(
 );
 
 taskSchema.index({ project: 1, updatedAt: -1 });
+taskSchema.index({ project: 1, dueDate: 1 });
+taskSchema.index({ project: 1, startDate: 1, dueDate: 1 });
+taskSchema.index({ assignedTo: 1, dueDate: 1 });
 
 export const Task = mongoose.model("Task", taskSchema);

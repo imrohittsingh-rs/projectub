@@ -7,6 +7,7 @@ import projectRouter from "./routes/project.routes.js";
 import taskRouter from "./routes/task.routes.js";
 import noteRouter from "./routes/note.routes.js";
 import contactRouter from "./routes/contact.routes.js";
+import calendarRouter from "./routes/calendar.routes.js";
 import cookieParser from "cookie-parser";
 
 const app = express();
@@ -34,6 +35,7 @@ app.use("/api/v1/projects", projectRouter);
 app.use("/api/v1/tasks", taskRouter);
 app.use("/api/v1/notes", noteRouter);
 app.use("/api/v1/contact", contactRouter);
+app.use("/api/v1/calendar", calendarRouter);
 
 app.get("/", (req, res) => {
   res.send("Hello there!");

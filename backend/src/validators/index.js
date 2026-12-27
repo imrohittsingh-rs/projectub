@@ -1,5 +1,11 @@
-import { body, oneOf } from "express-validator";
-import { AvailableTaskStatus, AvailableUserRole } from "../utils/constants.js";
+import { body, query, oneOf } from "express-validator";
+import {
+  AvailableTaskStatus,
+  AvailableUserRole,
+  AvailableProjectEventTypes,
+  AvailableCalendarViews,
+  AvailableCalendarReminderTargets,
+} from "../utils/constants.js";
 
 const userRegisterValidator = () => {
   return [
@@ -151,6 +157,14 @@ const createTaskValidator = () => {
       .withMessage(
         `Status must be one of the following: ${AvailableTaskStatus.join(", ")}`,
       ),
+    body("startDate")
+      .optional({ nullable: true, values: "falsy" })
+      .isISO8601()
+      .withMessage("startDate must be a valid ISO 8601 date"),
+    body("dueDate")
+      .optional({ nullable: true, values: "falsy" })
+      .isISO8601()
+      .withMessage("dueDate must be a valid ISO 8601 date"),
   ];
 };
 
@@ -172,7 +186,17 @@ const updateTaskValidator = () => [
   body("status")
     .optional()
     .isIn(AvailableTaskStatus)
-    .withMessage(`Status must be one of the following: ${AvailableTaskStatus.join(", ")}`),
+    .withMessage(
+      `Status must be one of the following: ${AvailableTaskStatus.join(", ")}`,
+    ),
+  body("startDate")
+    .optional({ nullable: true })
+    .custom((value) => value === null || value === "" || !Number.isNaN(Date.parse(value)))
+    .withMessage("startDate must be a valid ISO 8601 date or null"),
+  body("dueDate")
+    .optional({ nullable: true })
+    .custom((value) => value === null || value === "" || !Number.isNaN(Date.parse(value)))
+    .withMessage("dueDate must be a valid ISO 8601 date or null"),
 ];
 
 const createSubTaskValidator = () => {
@@ -230,6 +254,220 @@ const contactValidator = () => {
   ];
 };
 
+const calendarQueryValidator = () => [
+  query("view")
+    .optional()
+    .isIn(AvailableCalendarViews)
+    .withMessage(
+      `view must be one of the following: ${AvailableCalendarViews.join(", ")}`,
+    ),
+  query("date")
+    .optional()
+    .isISO8601()
+    .withMessage("date must be a valid ISO 8601 date"),
+  query("startDate")
+    .optional()
+    .isISO8601()
+    .withMessage("startDate must be a valid ISO 8601 date"),
+  query("endDate")
+    .optional()
+    .isISO8601()
+    .withMessage("endDate must be a valid ISO 8601 date"),
+  query("projectId")
+    .optional()
+    .isMongoId()
+    .withMessage("Invalid projectId"),
+  query("scope")
+    .optional()
+    .isIn(["all", "mine"])
+    .withMessage("scope must be 'all' or 'mine'"),
+  query("tzOffset")
+    .optional()
+    .isInt({ min: -840, max: 840 })
+    .withMessage("tzOffset must be an integer between -840 and 840")
+    .toInt(),
+];
+
+const createCalendarEventValidator = () => [
+  body("title")
+    .trim()
+    .notEmpty()
+    .withMessage("Event title is required")
+    .isLength({ min: 2, max: 120 })
+    .withMessage("Event title must be between 2 and 120 characters"),
+  body("description")
+    .optional()
+    .trim()
+    .isLength({ max: 1000 })
+    .withMessage("Event description must be less than 1000 characters"),
+  body("type")
+    .optional()
+    .isIn(AvailableProjectEventTypes)
+    .withMessage(
+      `Event type must be one of the following: ${AvailableProjectEventTypes.join(", ")}`,
+    ),
+  body("startDate")
+    .notEmpty()
+    .withMessage("startDate is required")
+    .isISO8601()
+    .withMessage("startDate must be a valid ISO 8601 date"),
+  body("endDate")
+    .optional({ nullable: true })
+    .custom(
+      (value) => value === null || value === "" || !Number.isNaN(Date.parse(value)),
+    )
+    .withMessage("endDate must be a valid ISO 8601 date or null"),
+  body("allDay")
+    .optional()
+    .isBoolean()
+    .withMessage("allDay must be a boolean")
+    .toBoolean(),
+  body("location")
+    .optional()
+    .trim()
+    .isLength({ max: 200 })
+    .withMessage("location must be less than 200 characters"),
+  body("attendees")
+    .optional()
+    .isArray()
+    .withMessage("attendees must be an array of user IDs"),
+  body("attendees.*")
+    .optional()
+    .isMongoId()
+    .withMessage("Each attendee must be a valid user ID"),
+];
+
+const updateCalendarEventValidator = () => [
+  body("title")
+    .optional()
+    .trim()
+    .isLength({ min: 2, max: 120 })
+    .withMessage("Event title must be between 2 and 120 characters"),
+  body("description")
+    .optional()
+    .trim()
+    .isLength({ max: 1000 })
+    .withMessage("Event description must be less than 1000 characters"),
+  body("type")
+    .optional()
+    .isIn(AvailableProjectEventTypes)
+    .withMessage(
+      `Event type must be one of the following: ${AvailableProjectEventTypes.join(", ")}`,
+    ),
+  body("startDate")
+    .optional()
+    .isISO8601()
+    .withMessage("startDate must be a valid ISO 8601 date"),
+  body("endDate")
+    .optional({ nullable: true })
+    .custom(
+      (value) => value === null || value === "" || !Number.isNaN(Date.parse(value)),
+    )
+    .withMessage("endDate must be a valid ISO 8601 date or null"),
+  body("allDay")
+    .optional()
+    .isBoolean()
+    .withMessage("allDay must be a boolean")
+    .toBoolean(),
+  body("location")
+    .optional()
+    .trim()
+    .isLength({ max: 200 })
+    .withMessage("location must be less than 200 characters"),
+  body("attendees")
+    .optional()
+    .isArray()
+    .withMessage("attendees must be an array of user IDs"),
+  body("attendees.*")
+    .optional()
+    .isMongoId()
+    .withMessage("Each attendee must be a valid user ID"),
+];
+
+const rescheduleCalendarEventValidator = () => [
+  body("startDate")
+    .notEmpty()
+    .withMessage("startDate is required")
+    .isISO8601()
+    .withMessage("startDate must be a valid ISO 8601 date"),
+  body("endDate")
+    .optional({ nullable: true })
+    .custom(
+      (value) => value === null || value === "" || !Number.isNaN(Date.parse(value)),
+    )
+    .withMessage("endDate must be a valid ISO 8601 date or null"),
+  body("allDay")
+    .optional()
+    .isBoolean()
+    .withMessage("allDay must be a boolean")
+    .toBoolean(),
+];
+
+const scheduleTaskValidator = () => [
+  body("startDate")
+    .optional({ nullable: true })
+    .custom(
+      (value) => value === null || value === "" || !Number.isNaN(Date.parse(value)),
+    )
+    .withMessage("startDate must be a valid ISO 8601 date or null"),
+  body("dueDate")
+    .optional({ nullable: true })
+    .custom(
+      (value) => value === null || value === "" || !Number.isNaN(Date.parse(value)),
+    )
+    .withMessage("dueDate must be a valid ISO 8601 date or null"),
+];
+
+const createCalendarReminderValidator = () => [
+  body("projectId")
+    .notEmpty()
+    .withMessage("projectId is required")
+    .isMongoId()
+    .withMessage("Invalid projectId"),
+  body("targetType")
+    .notEmpty()
+    .withMessage("targetType is required")
+    .isIn(AvailableCalendarReminderTargets)
+    .withMessage(
+      `targetType must be one of the following: ${AvailableCalendarReminderTargets.join(", ")}`,
+    ),
+  body("taskId")
+    .optional({ nullable: true })
+    .isMongoId()
+    .withMessage("Invalid taskId"),
+  body("eventId")
+    .optional({ nullable: true })
+    .isMongoId()
+    .withMessage("Invalid eventId"),
+  body("remindAt")
+    .notEmpty()
+    .withMessage("remindAt is required")
+    .isISO8601()
+    .withMessage("remindAt must be a valid ISO 8601 date"),
+  body("note")
+    .optional()
+    .trim()
+    .isLength({ max: 300 })
+    .withMessage("note must be less than 300 characters"),
+];
+
+const updateCalendarReminderValidator = () => [
+  body("remindAt")
+    .optional()
+    .isISO8601()
+    .withMessage("remindAt must be a valid ISO 8601 date"),
+  body("note")
+    .optional()
+    .trim()
+    .isLength({ max: 300 })
+    .withMessage("note must be less than 300 characters"),
+  body("isDismissed")
+    .optional()
+    .isBoolean()
+    .withMessage("isDismissed must be a boolean")
+    .toBoolean(),
+];
+
 export {
   userRegisterValidator,
   userLoginValidator,
@@ -244,4 +482,11 @@ export {
   updateSubTaskValidator,
   createNoteValidator,
   contactValidator,
+  calendarQueryValidator,
+  createCalendarEventValidator,
+  updateCalendarEventValidator,
+  rescheduleCalendarEventValidator,
+  scheduleTaskValidator,
+  createCalendarReminderValidator,
+  updateCalendarReminderValidator,
 };
