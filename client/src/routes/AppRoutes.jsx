@@ -17,9 +17,10 @@ const NotFound = lazy(() => import('../pages/NotFound'));
 const Team = lazy(() => import('../pages/Team'));
 const ResetPassword = lazy(() => import('../pages/ResetPassword'));
 const AllTasks = lazy(() => import('../pages/AllTasks'));
+const Calendar = lazy(() => import('../pages/Calendar'));
 const Contact = lazy(() => import('../pages/Contact'));
 
-const APP_PREFIXES = ['/dashboard', '/tasks', '/projects', '/profile', '/team'];
+const APP_PREFIXES = ['/dashboard', '/tasks', '/calendar', '/projects', '/profile', '/team'];
 
 const LandingRoute = () => {
   const { user, loading } = useAuth();
@@ -50,6 +51,7 @@ const AppRoutes = () => {
           {/* Protected app routes */}
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/tasks" element={<AllTasks />} />
+          <Route path="/calendar" element={<Calendar />} />
           <Route path="/team" element={<Team />} />
           <Route path="/projects/:projectId" element={<Workspace />} />
           <Route path="/profile" element={<Profile />} />

@@ -24,6 +24,10 @@
       "name": "burger-menu-three",
       "variant": "stroke"
     },
+    "calendar-default": {
+      "name": "calendar-default",
+      "variant": "stroke"
+    },
     "camera": {
       "name": "camera",
       "variant": "stroke"
@@ -136,8 +140,16 @@
       "name": "log-out-right",
       "variant": "stroke"
     },
+    "map-pin": {
+      "name": "map-pin",
+      "variant": "stroke"
+    },
     "multiple-cross-cancel-default": {
       "name": "multiple-cross-cancel-default",
+      "variant": "stroke"
+    },
+    "notification-bell-on": {
+      "name": "notification-bell-on",
       "variant": "stroke"
     },
     "pencil-edit": {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  CalendarIcon,
   ChevronDownIcon,
   FolderIcon,
   GridDashboard02Icon,
@@ -180,6 +181,13 @@ const Sidebar = () => {
                   icon={<SidebarMenuIcon className="h-5 w-5" aria-hidden />}
                   label="All Tasks"
                   active={isActive("/tasks")}
+                  collapsed={isCollapsed}
+                />
+                <SidebarLink
+                  to="/calendar"
+                  icon={<CalendarIcon className="h-5 w-5" aria-hidden />}
+                  label="Calendar"
+                  active={isActive("/calendar")}
                   collapsed={isCollapsed}
                 />
                 <SidebarLink

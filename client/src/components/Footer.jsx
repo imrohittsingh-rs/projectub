@@ -93,7 +93,7 @@ const Footer = () => {
               aria-label="Projectub Home"
             >
               <img
-                src="/logo.png"
+                src="/assets/logo.svg"
                 alt="Projectub Logo"
                 className="h-7 w-7 object-contain transition-transform duration-200 group-hover:scale-105 sm:h-8 sm:w-8"
               />

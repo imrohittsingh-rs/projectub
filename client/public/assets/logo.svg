@@ -1,4 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
-  <path fill="#171717" d="M18.18 15.95 L76.58 15.95 C86.25 15.67 94.44 23.91 94.0 33.62 C93.78 44.56 84.97 55.85 73.47 56.13 C66.49 56.87 60.04 58.9 53.69 61.23 L57.93 44.81 L72.85 44.56 C78.26 44.7 81.11 39.5 81.56 34.86 C82.17 31.1 79.06 27.79 75.09 28.39 L25.66 28.39 Z" />
-  <path fill="#171717" d="M13.49 34.01 L75.91 34.01 L71.73 40.21 L53.58 40.21 L43.58 75.6 L27.29 84.05 L38.96 44.86 L6.0 44.86 Z" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="112 110 800 800" fill="none" role="img" aria-label="Projectub logo">
+  <defs>
+    <clipPath id="folder-clip">
+      <path d="M160 272 A78 78 0 0 1 238 194 H414 C468 194 476 282 532 282 H786 A78 78 0 0 1 864 360 V722 A104 104 0 0 1 760 826 H264 A104 104 0 0 1 160 722 Z" />
+    </clipPath>
+  </defs>
+
+  <!-- Back folder plate with top-left tab -->
+  <path fill="#F7E7B8" d="M160 272 A78 78 0 0 1 238 194 H414 C468 194 476 282 532 282 H786 A78 78 0 0 1 864 360 V722 A104 104 0 0 1 760 826 H264 A104 104 0 0 1 160 722 Z" />
+
+  <!-- Clipped inner document sheet & front pocket -->
+  <g clip-path="url(#folder-clip)">
+    <rect fill="#0070F3" x="202" y="352" width="620" height="408" rx="64" transform="rotate(-4 512 550)" />
+    <path fill="#171717" d="M160 482 A78 78 0 0 1 242 404 L790 436 A78 78 0 0 1 864 514 V722 A104 104 0 0 1 760 826 H264 A104 104 0 0 1 160 722 Z" />
+  </g>
+
+  <!-- White rounded checkmark -->
+  <path d="M278 656 L344 720 L466 592" stroke="#FFFFFF" stroke-width="48" stroke-linecap="round" stroke-linejoin="round" fill="none" />
 </svg>

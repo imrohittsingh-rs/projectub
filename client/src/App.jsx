@@ -10,7 +10,7 @@ import { useLocation } from 'react-router-dom';
 const Layout = () => {
   const { user } = useAuth();
   const location = useLocation();
-  const isAppPage = ['/dashboard', '/tasks', '/projects', '/profile', '/team'].some(
+  const isAppPage = ['/dashboard', '/tasks', '/calendar', '/projects', '/profile', '/team'].some(
     (p) => location.pathname === p || location.pathname.startsWith(p + '/')
   );
   const showNavbar = !user && !isAppPage;
