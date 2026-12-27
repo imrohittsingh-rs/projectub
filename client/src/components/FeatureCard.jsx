@@ -1,41 +1,41 @@
 import React from "react";
 import { motion as Motion } from "motion/react";
 import {
-  FaLink,
-  FaMagnifyingGlass,
-  FaBoltLightning,
-  FaLock,
-  FaChartLine,
-  FaUserClock,
-  FaFolderOpen,
-  FaListCheck,
-  FaUsers,
-  FaNoteSticky,
-} from "react-icons/fa6";
+  ClockIcon,
+  File02Icon,
+  FolderIcon,
+  GraphTrendLineIcon,
+  LightningThunderElectricOnIcon,
+  LinkSlantIcon,
+  LockCloseIcon,
+  SearchIcon,
+  CheckTickSquareIcon,
+  UserCircleIcon,
+} from "./icons";
 
 const FeatureCard = ({ title, description, icon, children }) => {
   const renderIcon = () => {
     switch (icon) {
       case "FaFolderOpen":
-        return <FaFolderOpen className="text-gray-500" size={16} />;
+        return <FolderIcon className="h-4 w-4 text-gray-500" aria-hidden />;
       case "FaListCheck":
-        return <FaListCheck className="text-gray-500" size={16} />;
+        return <CheckTickSquareIcon className="h-4 w-4 text-gray-500" aria-hidden />;
       case "FaUsers":
-        return <FaUsers className="text-gray-500" size={16} />;
+        return <UserCircleIcon className="h-4 w-4 text-gray-500" aria-hidden />;
       case "FaNoteSticky":
-        return <FaNoteSticky className="text-gray-500" size={16} />;
+        return <File02Icon className="h-4 w-4 text-gray-500" aria-hidden />;
       case "FaLink":
-        return <FaLink className="text-gray-500" size={16} />;
+        return <LinkSlantIcon className="h-4 w-4 text-gray-500" aria-hidden />;
       case "FaMagnifyingGlass":
-        return <FaMagnifyingGlass className="text-gray-500" size={16} />;
+        return <SearchIcon className="h-4 w-4 text-gray-500" aria-hidden />;
       case "FaBoltLightning":
-        return <FaBoltLightning className="text-gray-500" size={16} />;
+        return <LightningThunderElectricOnIcon className="h-4 w-4 text-gray-500" aria-hidden />;
       case "FaLock":
-        return <FaLock className="text-gray-500" size={16} />;
+        return <LockCloseIcon className="h-4 w-4 text-gray-500" aria-hidden />;
       case "FaChartLine":
-        return <FaChartLine className="text-gray-500" size={16} />;
+        return <GraphTrendLineIcon className="h-4 w-4 text-gray-500" aria-hidden />;
       case "FaUserClock":
-        return <FaUserClock className="text-gray-500" size={16} />;
+        return <ClockIcon className="h-4 w-4 text-gray-500" aria-hidden />;
       default:
         return null;
     }

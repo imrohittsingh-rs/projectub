@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  FiUser,
-  FiLock,
-  FiEye,
-  FiEyeOff,
-  FiLoader,
-  FiArrowRight,
-} from "react-icons/fi";
+  ArrowRightIcon,
+  EyeOffIcon,
+  EyeOnIcon,
+  LockCloseIcon,
+  RefreshIcon,
+  UserIcon,
+} from "../components/icons";
 import { useAuth } from "../context/AuthContext.jsx";
 import toast from "../utils/toast.js";
 import ForgotPassword from "../components/ForgotPassword.jsx";
@@ -212,7 +212,7 @@ export default function Login() {
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#8f8f8f]">
-                <FiUser className="w-4 h-4" />
+                <UserIcon className="w-4 h-4" aria-hidden />
               </div>
               <input
                 id="identifier"
@@ -267,7 +267,7 @@ export default function Login() {
             </div>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#8f8f8f]">
-                <FiLock className="w-4 h-4" />
+                <LockCloseIcon className="w-4 h-4" aria-hidden />
               </div>
               <input
                 id="password"
@@ -294,9 +294,9 @@ export default function Login() {
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? (
-                  <FiEyeOff className="w-4 h-4" />
+                  <EyeOffIcon className="w-4 h-4" aria-hidden />
                 ) : (
-                  <FiEye className="w-4 h-4" />
+                  <EyeOnIcon className="w-4 h-4" aria-hidden />
                 )}
               </button>
             </div>
@@ -328,13 +328,13 @@ export default function Login() {
           >
             {isSubmitting ? (
               <>
-                <FiLoader className="w-4 h-4 animate-spin text-white" />
+                <RefreshIcon className="w-4 h-4 animate-spin text-white" aria-hidden />
                 <span>Signing in...</span>
               </>
             ) : (
               <>
                 <span>Sign in</span>
-                <FiArrowRight className="w-4 h-4" />
+                <ArrowRightIcon className="w-4 h-4" aria-hidden />
               </>
             )}
           </button>

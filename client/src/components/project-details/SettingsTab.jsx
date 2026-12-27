@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FiSettings, FiTrash2 } from 'react-icons/fi'
+import { DeleteDustbin01Icon, Settings01Icon } from '../icons'
 import { deleteProject, updateProject } from '../../services/projectService'
 import { ActionBtn, Input, Textarea } from './shared'
 import toast from '../../utils/toast.js'
@@ -43,7 +43,7 @@ const SettingsTab = ({ project, userRole, onProjectDeleted, onProjectUpdated }) 
   if (!isAdmin) {
     return (
       <div className="rounded-[6px] border border-[#ebebeb] bg-white px-4 py-8 text-center">
-        <FiSettings className="mx-auto mb-2 h-5 w-5 text-[#8f8f8f]" />
+        <Settings01Icon className="mx-auto mb-2 h-5 w-5 text-[#8f8f8f]" aria-hidden />
         <p className="text-sm text-[#8f8f8f]">Only project admins can access settings.</p>
       </div>
     )
@@ -83,7 +83,7 @@ const SettingsTab = ({ project, userRole, onProjectDeleted, onProjectUpdated }) 
           Deleting a project is permanent and cannot be undone. All tasks, subtasks, and notes will be removed.
         </p>
         <ActionBtn variant="danger" loading={deleting} onClick={handleDelete}>
-          <FiTrash2 className="h-3.5 w-3.5" />
+          <DeleteDustbin01Icon className="h-3.5 w-3.5" aria-hidden />
           Delete Project
         </ActionBtn>
       </div>

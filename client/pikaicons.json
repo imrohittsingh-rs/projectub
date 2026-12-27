@@ -1,0 +1,180 @@
+{
+  "framework": "react-jsx",
+  "dir": "src/components/icons",
+  "importAlias": null,
+  "variant": "stroke",
+  "icons": {
+    "alert-circle": {
+      "name": "alert-circle",
+      "variant": "stroke"
+    },
+    "arrow-left": {
+      "name": "arrow-left",
+      "variant": "stroke"
+    },
+    "arrow-right": {
+      "name": "arrow-right",
+      "variant": "stroke"
+    },
+    "at-mark": {
+      "name": "at-mark",
+      "variant": "stroke"
+    },
+    "burger-menu-three": {
+      "name": "burger-menu-three",
+      "variant": "stroke"
+    },
+    "camera": {
+      "name": "camera",
+      "variant": "stroke"
+    },
+    "chat-default": {
+      "name": "chat-default",
+      "variant": "stroke"
+    },
+    "check-tick-circle": {
+      "name": "check-tick-circle",
+      "variant": "stroke"
+    },
+    "check-tick-circle-broken": {
+      "name": "check-tick-circle-broken",
+      "variant": "stroke"
+    },
+    "check-tick-circle-solid": {
+      "name": "check-tick-circle",
+      "variant": "solid"
+    },
+    "check-tick-square": {
+      "name": "check-tick-square",
+      "variant": "stroke"
+    },
+    "check-tick-square-broken": {
+      "name": "check-tick-square-broken",
+      "variant": "stroke"
+    },
+    "chevron-down": {
+      "name": "chevron-down",
+      "variant": "stroke"
+    },
+    "clipboard-check": {
+      "name": "clipboard-check",
+      "variant": "stroke"
+    },
+    "clock-default": {
+      "name": "clock-default",
+      "variant": "stroke"
+    },
+    "code": {
+      "name": "code",
+      "variant": "stroke"
+    },
+    "delete-dustbin-01": {
+      "name": "delete-dustbin-01",
+      "variant": "stroke"
+    },
+    "envelope-default": {
+      "name": "envelope-default",
+      "variant": "stroke"
+    },
+    "eye-off": {
+      "name": "eye-off",
+      "variant": "stroke"
+    },
+    "eye-on": {
+      "name": "eye-on",
+      "variant": "stroke"
+    },
+    "file-02-default": {
+      "name": "file-02-default",
+      "variant": "stroke"
+    },
+    "file-default": {
+      "name": "file-default",
+      "variant": "stroke"
+    },
+    "folder-default": {
+      "name": "folder-default",
+      "variant": "stroke"
+    },
+    "github": {
+      "name": "github",
+      "variant": "stroke"
+    },
+    "graph-trend-line": {
+      "name": "graph-trend-line",
+      "variant": "stroke"
+    },
+    "grid-dashboard-02": {
+      "name": "grid-dashboard-02",
+      "variant": "stroke"
+    },
+    "key-left": {
+      "name": "key-left",
+      "variant": "stroke"
+    },
+    "lightning-thunder-electric-on": {
+      "name": "lightning-thunder-electric-on",
+      "variant": "stroke"
+    },
+    "link-slant": {
+      "name": "link-slant",
+      "variant": "stroke"
+    },
+    "linkedin": {
+      "name": "linkedin",
+      "variant": "stroke"
+    },
+    "lock-close": {
+      "name": "lock-close",
+      "variant": "stroke"
+    },
+    "log-out-right": {
+      "name": "log-out-right",
+      "variant": "stroke"
+    },
+    "multiple-cross-cancel-default": {
+      "name": "multiple-cross-cancel-default",
+      "variant": "stroke"
+    },
+    "pencil-edit": {
+      "name": "pencil-edit",
+      "variant": "stroke"
+    },
+    "plus-default": {
+      "name": "plus-default",
+      "variant": "stroke"
+    },
+    "refresh": {
+      "name": "refresh",
+      "variant": "stroke"
+    },
+    "rocket-ship": {
+      "name": "rocket-ship",
+      "variant": "stroke"
+    },
+    "search-default": {
+      "name": "search-default",
+      "variant": "stroke"
+    },
+    "settings-01": {
+      "name": "settings-01",
+      "variant": "stroke"
+    },
+    "sidebar-menu": {
+      "name": "sidebar-menu",
+      "variant": "stroke"
+    },
+    "twitter": {
+      "name": "twitter",
+      "variant": "stroke"
+    },
+    "user-circle": {
+      "name": "user-circle",
+      "variant": "stroke"
+    },
+    "user-default": {
+      "name": "user-default",
+      "variant": "stroke"
+    }
+  }
+}

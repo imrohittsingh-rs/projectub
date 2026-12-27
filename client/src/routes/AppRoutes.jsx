@@ -5,7 +5,6 @@ import Login from '../pages/Login';
 import Signup from '../pages/Signup';
 import Home from '../pages/Home';
 import Features from '../pages/Features';
-import Pricing from '../pages/Pricing';
 import Dashboard from '../pages/Dashboard';
 import Workspace from '../pages/Workspace';
 import Profile from '../pages/Profile';
@@ -21,7 +20,6 @@ const AppRoutes = () => {
       {/* Public routes */}
       <Route path="/" element={<Home />} />
       <Route path="/features" element={<Features />} />
-      <Route path="/pricing" element={<Pricing />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />

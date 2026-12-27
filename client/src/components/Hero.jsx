@@ -14,28 +14,26 @@ import image5 from "../assets/image5.webp";
 import image6 from "../assets/image6.webp";
 import dashboardImage from "../assets/dashboard.webp";
 
-import { MdCreate } from "react-icons/md";
-import { TbCodeCircleFilled } from "react-icons/tb";
-import { RiSpaceShip2Fill } from "react-icons/ri";
+import { CodeIcon, PencilEditIcon, RocketShipIcon } from "./icons";
 
 const teamAvatars = [image1, image2, image3, image4, image5, image6];
 
 const heroActions = [
   {
     label: "Create",
-    icon: MdCreate,
+    icon: PencilEditIcon,
     color: "text-orange-500",
     tint: "bg-orange-50",
   },
   {
     label: "Build",
-    icon: TbCodeCircleFilled,
+    icon: CodeIcon,
     color: "text-blue-500",
     tint: "bg-blue-50",
   },
   {
     label: "Ship",
-    icon: RiSpaceShip2Fill,
+    icon: RocketShipIcon,
     color: "text-green-500",
     tint: "bg-green-50",
   },

@@ -1,5 +1,12 @@
 import { createElement, useEffect, useState } from 'react'
-import { FiAlertCircle, FiCheckSquare, FiUsers, FiFileText, FiSettings, FiArrowLeft } from 'react-icons/fi'
+import {
+  AlertCircleIcon,
+  ArrowLeftIcon,
+  CheckTickSquareIcon,
+  FileIcon,
+  Settings01Icon,
+  UserCircleIcon,
+} from './icons'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getProjectById, getProjectMembers } from '../services/projectService'
@@ -11,10 +18,10 @@ import SettingsTab from './project-details/SettingsTab'
 import { ROLE_CONFIG } from './project-details/sharedData'
 
 const TABS = [
-  { label: 'Tasks', icon: FiCheckSquare },
-  { label: 'Members', icon: FiUsers },
-  { label: 'Notes', icon: FiFileText },
-  { label: 'Settings', icon: FiSettings },
+  { label: 'Tasks', icon: CheckTickSquareIcon },
+  { label: 'Members', icon: UserCircleIcon },
+  { label: 'Notes', icon: FileIcon },
+  { label: 'Settings', icon: Settings01Icon },
 ]
 
 const ProjectDetails = () => {
@@ -58,7 +65,7 @@ const ProjectDetails = () => {
     return (
       <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-[#fafafa] px-4">
         <div className="max-w-sm text-center">
-          <FiAlertCircle className="mx-auto mb-3 h-8 w-8 text-[#ee0000]" />
+          <AlertCircleIcon className="mx-auto mb-3 h-8 w-8 text-[#ee0000]" aria-hidden />
           <p className="text-sm font-medium text-[#171717]">{error || 'Project not found'}</p>
           <button
             type="button"
@@ -84,7 +91,7 @@ const ProjectDetails = () => {
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#4d4d4d] transition-colors hover:bg-[#f2f2f2] hover:text-[#171717]"
               aria-label="Back to dashboard"
             >
-              <FiArrowLeft className="h-5 w-5" />
+              <ArrowLeftIcon className="h-5 w-5" aria-hidden />
             </button>
             <div className="min-w-0">
               <div className="flex min-w-0 items-center gap-2">

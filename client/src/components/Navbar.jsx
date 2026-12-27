@@ -2,14 +2,13 @@ import React, { useState, useRef, useEffect } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { motion as Motion } from "motion/react";
 import {
-  FiMenu,
-  FiX,
-  FiUser,
-  FiLogOut,
-  FiCheck,
-  FiCreditCard,
-  FiSettings,
-} from "react-icons/fi";
+  BurgerMenuThreeIcon,
+  CheckTickCircleSolidIcon,
+  LogOutRightIcon,
+  MultipleCrossCancelIcon,
+  Settings01Icon,
+  UserIcon,
+} from "./icons";
 import logo from "../assets/logo.png";
 import { useAuth } from "../context/AuthContext";
 
@@ -49,7 +48,6 @@ const Navbar = () => {
   const navlinks = [
     ...(user ? [{ name: "Dashboard", to: "/dashboard" }] : []),
     { name: "Features", to: "/features" },
-    { name: "Pricing", to: "/pricing" },
     { name: "Contact", to: "/contact" },
   ];
 
@@ -154,9 +152,9 @@ const Navbar = () => {
                   {isVerified ? (
                     <div
                       title="Email verified"
-                      className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#0d9488] border-[1.5px] border-white flex items-center justify-center shadow-xs"
+                      className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-white shadow-xs"
                     >
-                      <FiCheck className="w-2 h-2 text-white stroke-[3.5]" />
+                      <CheckTickCircleSolidIcon className="h-3.5 w-3.5 text-[#0d9488]" aria-hidden />
                     </div>
                   ) : (
                     <div
@@ -188,21 +186,8 @@ const Navbar = () => {
                       className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f4f4f5] text-sm text-[#18181b] font-medium transition-colors"
                       role="menuitem"
                     >
-                      <FiUser className="w-4 h-4 text-[#18181b]" />
+                      <UserIcon className="w-4 h-4 text-[#18181b]" aria-hidden />
                       <span>Profile</span>
-                    </Link>
-
-                    {/* 3. Subscription */}
-                    <Link
-                      to="/pricing"
-                      onClick={() => setProfileDropdownOpen(false)}
-                      className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-[#f4f4f5] text-sm text-[#18181b] font-medium transition-colors"
-                      role="menuitem"
-                    >
-                      <div className="flex items-center gap-3">
-                        <FiCreditCard className="w-4 h-4 text-[#18181b]" />
-                        <span>Subscription</span>
-                      </div>
                     </Link>
 
                     {/* 4. Settings */}
@@ -212,7 +197,7 @@ const Navbar = () => {
                       className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#f4f4f5] text-sm text-[#18181b] font-medium transition-colors"
                       role="menuitem"
                     >
-                      <FiSettings className="w-4 h-4 text-[#18181b]" />
+                      <Settings01Icon className="w-4 h-4 text-[#18181b]" aria-hidden />
                       <span>Settings</span>
                     </Link>
 
@@ -224,7 +209,7 @@ const Navbar = () => {
                         className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#fee2e2]/60 hover:bg-[#fee2e2] text-[#ef4444] text-sm font-medium transition-colors cursor-pointer text-left"
                         role="menuitem"
                       >
-                        <FiLogOut className="w-4 h-4 text-[#ef4444]" />
+                        <LogOutRightIcon className="w-4 h-4 text-[#ef4444]" aria-hidden />
                         <span>Sign Out</span>
                       </button>
                     </div>
@@ -261,9 +246,9 @@ const Navbar = () => {
             aria-controls="mobile-navigation"
           >
             {mobileMenuOpen ? (
-              <FiX className="w-5 h-5" />
+              <MultipleCrossCancelIcon className="w-5 h-5" aria-hidden />
             ) : (
-              <FiMenu className="w-5 h-5" />
+              <BurgerMenuThreeIcon className="w-5 h-5" aria-hidden />
             )}
           </button>
         </div>
@@ -301,9 +286,9 @@ const Navbar = () => {
                 {isVerified ? (
                   <div
                     title="Email verified"
-                    className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#0d9488] border-2 border-white flex items-center justify-center shadow-xs"
+                    className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-white shadow-xs"
                   >
-                    <FiCheck className="w-2.5 h-2.5 text-white stroke-[3.5]" />
+                    <CheckTickCircleSolidIcon className="h-4 w-4 text-[#0d9488]" aria-hidden />
                   </div>
                 ) : (
                   <div
@@ -337,25 +322,15 @@ const Navbar = () => {
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex min-h-11 items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium text-[#18181b] transition-colors hover:bg-black/4"
                 >
-                  <FiUser className="w-4 h-4 text-[#71717a]" />
+                  <UserIcon className="w-4 h-4 text-[#71717a]" aria-hidden />
                   <span>Profile</span>
-                </Link>
-                <Link
-                  to="/pricing"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex min-h-11 items-center justify-between rounded-md px-3 py-2 text-xs font-medium text-[#18181b] transition-colors hover:bg-black/4"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <FiCreditCard className="w-4 h-4 text-[#71717a]" />
-                    <span>Subscription</span>
-                  </div>
                 </Link>
                 <Link
                   to="/profile"
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex min-h-11 items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium text-[#18181b] transition-colors hover:bg-black/4"
                 >
-                  <FiSettings className="w-4 h-4 text-[#71717a]" />
+                  <Settings01Icon className="w-4 h-4 text-[#71717a]" aria-hidden />
                   <span>Settings</span>
                 </Link>
                 <div className="border-t border-[#ebebeb] my-1 pt-1" />
@@ -398,7 +373,7 @@ const Navbar = () => {
                 onClick={handleLogout}
                 className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-[#fef2f2] py-2.5 text-xs font-medium text-[#ef4444] transition-colors hover:bg-[#fee2e2]"
               >
-                <FiLogOut className="w-4 h-4" />
+                <LogOutRightIcon className="w-4 h-4" aria-hidden />
                 <span>Sign Out</span>
               </button>
             ) : (

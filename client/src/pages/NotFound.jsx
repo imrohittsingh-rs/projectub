@@ -1,10 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FiArrowRight } from 'react-icons/fi';
+import { ArrowRightIcon } from '../components/icons';
 
 const suggestions = [
   { name: 'Home', to: '/' },
-  { name: 'Pricing', to: '/pricing' },
   { name: 'features', to: '/features' },
 ];
 
@@ -37,7 +36,7 @@ const NotFound = () => {
               className="group flex items-center justify-between px-5 py-3.5 text-sm text-[#e5e5e5] hover:text-white hover:bg-white/[0.04] transition-colors duration-150"
             >
               <span>{item.name}</span>
-              <FiArrowRight className="w-4 h-4 text-[#737373] group-hover:text-white group-hover:translate-x-0.5 transition-[color,background-color,transform] duration-150" />
+              <ArrowRightIcon className="w-4 h-4 text-[#737373] group-hover:text-white group-hover:translate-x-0.5 transition-[color,background-color,transform] duration-150" aria-hidden />
             </Link>
           ))}
         </div>

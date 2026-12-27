@@ -1,4 +1,4 @@
-import { FiLoader } from 'react-icons/fi'
+import { RefreshIcon } from '../icons'
 
 // Shared form input
 export const Input = ({ label, id, error, ...props }) => (
@@ -47,7 +47,7 @@ export const ActionBtn = ({ onClick, disabled, loading, type = 'button', childre
       disabled={disabled || loading}
       className={`${base} ${variants[variant]} ${className}`}
     >
-      {loading && <FiLoader className="h-3.5 w-3.5 animate-spin" />}
+      {loading && <RefreshIcon className="h-3.5 w-3.5 animate-spin" aria-hidden />}
       {children}
     </button>
   )

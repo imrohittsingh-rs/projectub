@@ -1,6 +1,11 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { FaTwitter, FaLinkedin, FaGithub, FaArrowRight } from "react-icons/fa6";
+import {
+  ArrowRightIcon,
+  GithubIcon,
+  LinkedinIcon,
+  TwitterIcon,
+} from "./icons";
 import logo from "../assets/logo.png";
 
 const Footer = () => {
@@ -11,7 +16,6 @@ const Footer = () => {
       title: "Product",
       links: [
         { label: "Features", to: "/features" },
-        { label: "Pricing Plans", to: "/pricing" },
       ],
     },
     {
@@ -58,17 +62,17 @@ const Footer = () => {
   const socialLinks = [
     {
       name: "GitHub",
-      icon: FaGithub,
+      icon: GithubIcon,
       href: "https://github.com/imrohittsingh-rs",
     },
     {
       name: "Twitter / X",
-      icon: FaTwitter,
+      icon: TwitterIcon,
       href: "https://twitter.com/imrohittsingh",
     },
     {
       name: "LinkedIn",
-      icon: FaLinkedin,
+      icon: LinkedinIcon,
       href: "https://linkedin.com/in/imrohittsingh",
     },
   ];
@@ -108,7 +112,7 @@ const Footer = () => {
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#171717] hover:bg-black text-white text-xs sm:text-[13px] font-medium transition-all shadow-sm group"
             >
               <span>Get Started Free</span>
-              <FaArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
+              <ArrowRightIcon className="w-3 h-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
             </Link>
 
             {/* Social channels row */}

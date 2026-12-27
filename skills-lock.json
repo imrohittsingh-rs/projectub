@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "pikaicons": {
+      "commit": "ecb3fad4eb4feb6e521f0067a1c52d672c20d34f",
+      "computedHash": "f337a7fb86d50e967636363aeb9657e6ac7d90c42b90afe9c93e4ee939dc23b6",
+      "skillPath": "skills/pikaicons/SKILL.md",
+      "source": "ash-uxi/pikaicons-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -1,17 +1,17 @@
 import { useState } from "react";
 import {
-  FiUser,
-  FiMail,
-  FiLock,
-  FiEye,
-  FiEyeOff,
-  FiLoader,
-  FiAlertCircle,
-  FiCheck,
-  FiCamera,
-  FiArrowRight,
-} from "react-icons/fi";
-import { FaCircleCheck } from "react-icons/fa6";
+  AlertCircleIcon,
+  ArrowRightIcon,
+  CameraIcon,
+  CheckTickCircleIcon,
+  CheckTickCircleSolidIcon,
+  EnvelopeIcon,
+  EyeOffIcon,
+  EyeOnIcon,
+  LockCloseIcon,
+  RefreshIcon,
+  UserIcon,
+} from "../components/icons";
 import { useAuth } from "../context/AuthContext";
 import toast from "../utils/toast.js";
 
@@ -35,7 +35,7 @@ const PasswordInput = ({
     </label>
     <div className="relative">
       <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#8f8f8f]">
-        <FiLock aria-hidden="true" className="h-4 w-4" />
+        <LockCloseIcon aria-hidden="true" className="h-4 w-4" />
       </div>
       <input
         id={id}
@@ -61,9 +61,9 @@ const PasswordInput = ({
         aria-label={show ? "Hide password" : "Show password"}
       >
         {show ? (
-          <FiEyeOff aria-hidden="true" className="h-4 w-4" />
+          <EyeOffIcon aria-hidden="true" className="h-4 w-4" />
         ) : (
-          <FiEye aria-hidden="true" className="h-4 w-4" />
+          <EyeOnIcon aria-hidden="true" className="h-4 w-4" />
         )}
       </button>
     </div>
@@ -255,7 +255,7 @@ const Profile = () => {
                 )}
                 {user?.isEmailVerified === true && (
                   <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#d9f7ec] px-2 py-0.5 text-[11px] font-medium text-[#13795b]">
-                    <FiCheck className="h-3 w-3" /> Email verified
+                    <CheckTickCircleIcon className="h-3 w-3" aria-hidden /> Email verified
                   </span>
                 )}
               </div>
@@ -267,9 +267,9 @@ const Profile = () => {
                 className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-dashed border-black/50 bg-white px-3 text-sm font-medium text-[#171717] transition-colors hover:bg-[#fafafa] ${avatarBusy ? "pointer-events-none opacity-60" : ""}`}
               >
                 {avatarBusy ? (
-                  <FiLoader className="h-4 w-4 animate-spin" />
+                  <RefreshIcon className="h-4 w-4 animate-spin" aria-hidden />
                 ) : (
-                  <FiCamera className="h-4 w-4" />
+                  <CameraIcon className="h-4 w-4" aria-hidden />
                 )}
                 {avatarBusy
                   ? "Uploading..."
@@ -298,11 +298,11 @@ const Profile = () => {
 
           <div className="mt-5 space-y-3 border-t border-[#f2f2f2] pt-5">
             <div className="flex items-center gap-3 text-sm">
-              <FiUser className="h-4 w-4 shrink-0 text-[#8f8f8f]" />
+              <UserIcon className="h-4 w-4 shrink-0 text-[#8f8f8f]" aria-hidden />
               <span className="text-[#4d4d4d]">@{user?.username}</span>
             </div>
             <div className="flex items-center gap-3 text-sm">
-              <FiMail className="h-4 w-4 shrink-0 text-[#8f8f8f]" />
+              <EnvelopeIcon className="h-4 w-4 shrink-0 text-[#8f8f8f]" aria-hidden />
               <span className="text-[#4d4d4d]">{user?.email}</span>
             </div>
           </div>
@@ -320,7 +320,7 @@ const Profile = () => {
               disabled={resending}
               className="mt-3 inline-flex items-center gap-1.5 h-8 px-3 text-sm font-medium rounded-full bg-[#171717] text-white hover:bg-[#4d4d4d] disabled:opacity-50 transition-colors"
             >
-              {resending && <FiLoader className="h-3.5 w-3.5 animate-spin" />}
+              {resending && <RefreshIcon className="h-3.5 w-3.5 animate-spin" aria-hidden />}
               Resend verification email
             </button>
           </div>
@@ -333,7 +333,7 @@ const Profile = () => {
           </h2>
           {pwError && (
             <div className="mb-4 flex items-center gap-2 rounded-xl border border-[#fecaca] bg-[#fff5f5] px-3 py-2 text-xs text-[#c50000]">
-              <FiAlertCircle className="h-3.5 w-3.5 shrink-0" />
+              <AlertCircleIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
               {pwError}
             </div>
           )}
@@ -375,35 +375,35 @@ const Profile = () => {
               <div className="-mt-2.5 rounded-[6px] border border-[#ebebeb] bg-[#fafafa] p-2.5 text-xs text-[#4d4d4d]">
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-1.5">
-                    <FaCircleCheck
+                    <CheckTickCircleSolidIcon
                       aria-hidden="true"
                       className={`h-3.5 w-3.5 shrink-0 transition-colors ${passwordChecks.length ? "text-emerald-500" : "text-gray-300"}`}
                     />
                     <span>8 characters</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <FaCircleCheck
+                    <CheckTickCircleSolidIcon
                       aria-hidden="true"
                       className={`h-3.5 w-3.5 shrink-0 transition-colors ${passwordChecks.uppercase ? "text-emerald-500" : "text-gray-300"}`}
                     />
                     <span>Uppercase letter</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <FaCircleCheck
+                    <CheckTickCircleSolidIcon
                       aria-hidden="true"
                       className={`h-3.5 w-3.5 shrink-0 transition-colors ${passwordChecks.lowercase ? "text-emerald-500" : "text-gray-300"}`}
                     />
                     <span>Lowercase letter</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <FaCircleCheck
+                    <CheckTickCircleSolidIcon
                       aria-hidden="true"
                       className={`h-3.5 w-3.5 shrink-0 transition-colors ${passwordChecks.number ? "text-emerald-500" : "text-gray-300"}`}
                     />
                     <span>Number</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <FaCircleCheck
+                    <CheckTickCircleSolidIcon
                       aria-hidden="true"
                       className={`h-3.5 w-3.5 shrink-0 transition-colors ${passwordChecks.special ? "text-emerald-500" : "text-gray-300"}`}
                     />
@@ -432,10 +432,10 @@ const Profile = () => {
               disabled={saving}
               className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[6px] bg-[#171717] px-4 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#262626] active:bg-black disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
-              {saving && <FiLoader className="h-3.5 w-3.5 animate-spin" />}
+              {saving && <RefreshIcon className="h-3.5 w-3.5 animate-spin" aria-hidden />}
               Change Password
               {!saving && (
-                <FiArrowRight aria-hidden="true" className="h-4 w-4" />
+                <ArrowRightIcon aria-hidden="true" className="h-4 w-4" />
               )}
             </button>
           </form>

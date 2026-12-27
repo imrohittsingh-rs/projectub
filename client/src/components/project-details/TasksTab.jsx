@@ -6,13 +6,17 @@ import {
   useState,
 } from "react";
 import {
-  FiAlertCircle,
-  FiChevronDown,
-  FiPlus,
-  FiCheck,
-  FiX,
-} from "react-icons/fi";
-import { FaTrash } from "react-icons/fa";
+  AlertCircleIcon,
+  CheckTickCircleBrokenIcon,
+  CheckTickCircleSolidIcon,
+  CheckTickSquareBrokenIcon,
+  CheckTickSquareIcon,
+  ChevronDownIcon,
+  ClipboardCheckIcon,
+  DeleteDustbin01Icon,
+  MultipleCrossCancelIcon,
+  PlusIcon,
+} from "../icons";
 import {
   getTasks,
   createTask,
@@ -26,10 +30,6 @@ import {
 import Loader from "../Loadingspinner";
 import { ActionBtn, Input, Textarea } from "./shared";
 import { STATUS_CONFIG } from "./sharedData";
-import { FaTasks } from "react-icons/fa";
-import { LuListTodo } from "react-icons/lu";
-import { RiProgress5Line } from "react-icons/ri";
-import { IoMdDoneAll } from "react-icons/io";
 import toast from "../../utils/toast.js";
 
 const TasksTab = ({ projectId, members, userRole }) => {
@@ -246,28 +246,28 @@ const TasksTab = ({ projectId, members, userRole }) => {
       value: stats.total,
       pill: "All tasks",
       pillCls: "bg-[#eef5ff] text-[#2672d8]",
-      Icon: FaTasks,
+      Icon: ClipboardCheckIcon,
     },
     {
       label: "Todo",
       value: stats.todo,
       pill: "Not started",
       pillCls: "bg-[#f2f2f2] text-[#4d4d4d]",
-      Icon: LuListTodo,
+      Icon: CheckTickSquareBrokenIcon,
     },
     {
       label: "In Progress",
       value: stats.inProgress,
       pill: "Active work",
       pillCls: "bg-[#fff3e0] text-[#ab570a]",
-      Icon: RiProgress5Line,
+      Icon: CheckTickCircleBrokenIcon,
     },
     {
       label: "Done",
       value: stats.done,
       pill: "Completed",
       pillCls: "bg-[#d9f7ec] text-[#13795b]",
-      Icon: IoMdDoneAll,
+      Icon: CheckTickCircleSolidIcon,
     },
   ];
 
@@ -277,7 +277,7 @@ const TasksTab = ({ projectId, members, userRole }) => {
     <div>
       {error && (
         <div className="mb-4 flex items-center gap-2 rounded-md border border-[#fecaca] bg-[#fff5f5] px-3 py-2 text-xs text-[#c50000]">
-          <FiAlertCircle className="h-3.5 w-3.5 shrink-0" />
+          <AlertCircleIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
           {error}
         </div>
       )}
@@ -313,7 +313,7 @@ const TasksTab = ({ projectId, members, userRole }) => {
         <div className="mb-4">
           {!showNewTask ? (
             <ActionBtn onClick={() => setShowNewTask(true)}>
-              <FiPlus className="h-3.5 w-3.5" />
+              <PlusIcon className="h-3.5 w-3.5" aria-hidden />
               New Task
             </ActionBtn>
           ) : (
@@ -449,8 +449,9 @@ const TasksTab = ({ projectId, members, userRole }) => {
                     aria-expanded={isExpanded}
                     aria-label={`${isExpanded ? "Collapse" : "Expand"} ${task.title}`}
                   >
-                    <FiChevronDown
+                    <ChevronDownIcon
                       className={`h-4 w-4 transition-transform ${isExpanded ? "rotate-180" : ""}`}
+                      aria-hidden
                     />
                   </button>
 
@@ -461,7 +462,7 @@ const TasksTab = ({ projectId, members, userRole }) => {
                       className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[#ffdada] text-[#ff2d3d] transition-colors hover:bg-[#fff5f5] hover:border-[#ffb8b8] cursor-pointer"
                       aria-label={`Delete ${task.title}`}
                     >
-                      <FaTrash className="h-3 w-3" />
+                      <DeleteDustbin01Icon className="h-3 w-3" aria-hidden />
                     </button>
                   )}
                 </div>
@@ -498,7 +499,7 @@ const TasksTab = ({ projectId, members, userRole }) => {
                               }`}
                             >
                               {st.isCompleted && (
-                                <FiCheck className="h-2.5 w-2.5 text-white" />
+                                <CheckTickSquareIcon className="h-3.5 w-3.5 text-white" aria-hidden />
                               )}
                             </button>
                             <span
@@ -512,9 +513,10 @@ const TasksTab = ({ projectId, members, userRole }) => {
                                 onClick={() =>
                                   handleDeleteSubTask(task._id, st._id)
                                 }
+                                aria-label={`Delete subtask ${st.title}`}
                                 className="p-0.5 text-[#a1a1a1] hover:text-[#ee0000] transition-colors"
                               >
-                                <FiX className="h-3.5 w-3.5" />
+                                <MultipleCrossCancelIcon className="h-3.5 w-3.5" aria-hidden />
                               </button>
                             )}
                           </div>

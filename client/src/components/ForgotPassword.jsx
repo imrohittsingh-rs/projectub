@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { FiLoader } from "react-icons/fi";
-import { MdEmail } from "react-icons/md";
-import { IoKey } from "react-icons/io5";
+import { EnvelopeIcon, KeyLeftIcon, RefreshIcon } from "./icons";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DECORATION_POINTS = [
@@ -83,7 +81,7 @@ function EmailField({ email, touched, onChange, onBlur }) {
         Email
       </label>
       <div className="relative">
-        <MdEmail
+        <EnvelopeIcon
           aria-hidden="true"
           className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8f8f8f]"
         />
@@ -118,7 +116,7 @@ function ResetPasswordButton({ isSending }) {
     >
       {isSending ? (
         <>
-          <FiLoader className="h-4 w-4 animate-spin" />
+          <RefreshIcon className="h-4 w-4 animate-spin" aria-hidden />
           <span>Sending reset link...</span>
         </>
       ) : (
@@ -157,7 +155,7 @@ const ForgotPassword = ({
       <section className="relative w-full max-w-[440px] rounded-xl border border-[#ebebeb] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_rgba(0,0,0,0.03)] sm:p-8">
         <div className="mb-5 text-center">
           <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#f2f2f2] text-[#171717]">
-            <IoKey className="h-8 w-8" aria-hidden="true" />
+            <KeyLeftIcon className="h-8 w-8" aria-hidden="true" />
           </div>
           <h1 className="text-4xl font-semibold leading-8 tracking-[-0.7px] text-[#171717]">
             Forgot password?

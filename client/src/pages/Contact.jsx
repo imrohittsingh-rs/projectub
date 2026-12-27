@@ -1,13 +1,11 @@
 import { createElement, useState } from "react";
 import { motion as Motion } from "motion/react";
 import {
-  FiArrowRight,
-  FiBriefcase,
-  FiCheckCircle,
-  FiMessageCircle,
-  FiUsers,
-} from "react-icons/fi";
-import { BsArrowReturnRight } from "react-icons/bs";
+  ArrowRightIcon,
+  ChatIcon,
+  CheckTickCircleIcon,
+  UserCircleIcon,
+} from "../components/icons";
 
 const initialForm = { name: "", email: "", subject: "", message: "" };
 
@@ -98,21 +96,15 @@ const Contact = () => {
 
   const actions = [
     {
-      title: "Plans and pricing",
-      subtitle: "Questions about choosing a plan for your team?",
-      icon: <FiBriefcase className="text-blue-500" />,
-      bg: "bg-blue-50",
-    },
-    {
       title: "Teams and projects",
       subtitle: "Need help getting your workspace organized?",
-      icon: <FiUsers className="text-orange-500" />,
+      icon: <UserCircleIcon className="h-4 w-4 text-orange-500" aria-hidden />,
       bg: "bg-orange-50",
     },
     {
       title: "Something else",
       subtitle: "Share feedback, a question, or an idea.",
-      icon: <FiMessageCircle className="text-purple-500" />,
+      icon: <ChatIcon className="h-4 w-4 text-purple-500" aria-hidden />,
       bg: "bg-purple-50",
     },
   ];
@@ -158,8 +150,8 @@ const Contact = () => {
             Need more information? <br /> Get in touch with us
           </h2>
           <p className="mt-4 max-w-md text-xs md:text-sm leading-6 text-[#4d4d4d]">
-            From organizing your first project to finding the right plan, send
-            us a note and tell us how we can help.
+            From organizing your first project to managing your team, send us a
+            note and tell us how we can help.
           </p>
 
           <div className="mt-8 space-y-3">
@@ -190,9 +182,9 @@ const Contact = () => {
                     <span className="truncate">{title}</span>
                   </h3>
                   <p className="flex items-start gap-2 text-sm leading-5 text-[#8f8f8f]">
-                    <BsArrowReturnRight
+                    <ArrowRightIcon
                       aria-hidden="true"
-                      className="shrink-0 text-black"
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-black"
                     />
                     <span className="min-w-0 break-words">{subtitle}</span>
                   </p>
@@ -309,7 +301,6 @@ const Contact = () => {
                 <option value="" disabled>
                   Select a topic
                 </option>
-                <option>Plans and pricing</option>
                 <option>Teams and projects</option>
                 <option>Account support</option>
                 <option>Feedback or something else</option>
@@ -360,7 +351,7 @@ const Contact = () => {
                 role="status"
                 className="flex items-start gap-2 rounded-[6px] border border-[#ebebeb] bg-[#fafafa] px-3 py-2.5 text-sm text-[#4d4d4d]"
               >
-                <FiCheckCircle
+                <CheckTickCircleIcon
                   aria-hidden="true"
                   className="mt-0.5 h-4 w-4 shrink-0 text-[#8f8f8f]"
                 />
@@ -374,7 +365,7 @@ const Contact = () => {
               whileTap={{ scale: 0.98 }}
             >
               Send message{" "}
-              <FiArrowRight aria-hidden="true" className="h-4 w-4" />
+              <ArrowRightIcon aria-hidden="true" className="h-4 w-4" />
             </Motion.button>
           </form>
         </Motion.section>

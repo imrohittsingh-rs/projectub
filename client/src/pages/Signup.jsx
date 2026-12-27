@@ -1,17 +1,17 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  FiUser,
-  FiAtSign,
-  FiMail,
-  FiLock,
-  FiEye,
-  FiEyeOff,
-  FiLoader,
-  FiArrowRight,
-  FiCheckCircle
-} from "react-icons/fi";
-import { FaCircleCheck } from "react-icons/fa6";
+  ArrowRightIcon,
+  AtMarkIcon,
+  CheckTickCircleIcon,
+  CheckTickCircleSolidIcon,
+  EnvelopeIcon,
+  EyeOffIcon,
+  EyeOnIcon,
+  LockCloseIcon,
+  RefreshIcon,
+  UserIcon,
+} from "../components/icons";
 import { useAuth } from "../context/AuthContext.jsx";
 import toast from "../utils/toast.js";
 
@@ -177,7 +177,7 @@ export default function Signup() {
         <div className="w-full max-w-[440px] bg-white border border-[#ebebeb] rounded-[12px] p-5 sm:p-8 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_rgba(0,0,0,0.03)]">
           <div className="flex flex-col items-center text-center">
             <div className="w-12 h-12 rounded-[8px] bg-[#f2f2f2] border border-[#ebebeb] flex items-center justify-center text-[#171717] mb-5">
-              <FiCheckCircle className="w-6 h-6 text-emerald-500" />
+              <CheckTickCircleIcon className="w-6 h-6 text-emerald-500" aria-hidden />
             </div>
 
             <h1 className="text-2xl font-semibold text-[#171717] tracking-tight mb-2">
@@ -213,7 +213,7 @@ export default function Signup() {
                 className="w-full h-10 px-4 bg-[#171717] hover:bg-[#262626] active:bg-[#000000] text-white text-sm font-medium rounded-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 Continue to sign in
-                <FiArrowRight className="w-4 h-4" />
+                <ArrowRightIcon className="w-4 h-4" aria-hidden />
               </button>
 
               <button
@@ -268,7 +268,7 @@ export default function Signup() {
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#8f8f8f]">
-                <FiUser className="w-4 h-4" />
+                <UserIcon className="w-4 h-4" aria-hidden />
               </div>
               <input
                 id="fullName"
@@ -306,7 +306,7 @@ export default function Signup() {
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#8f8f8f]">
-                <FiAtSign className="w-4 h-4" />
+                <AtMarkIcon className="w-4 h-4" aria-hidden />
               </div>
               <input
                 id="username"
@@ -350,7 +350,7 @@ export default function Signup() {
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#8f8f8f]">
-                <FiMail className="w-4 h-4" />
+                <EnvelopeIcon className="w-4 h-4" aria-hidden />
               </div>
               <input
                 id="email"
@@ -388,7 +388,7 @@ export default function Signup() {
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#8f8f8f]">
-                <FiLock className="w-4 h-4" />
+                <LockCloseIcon className="w-4 h-4" aria-hidden />
               </div>
               <input
                 id="password"
@@ -414,7 +414,7 @@ export default function Signup() {
                 className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#8f8f8f] hover:text-[#171717] transition-colors focus:outline-none cursor-pointer"
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
-                {showPassword ? <FiEyeOff className="w-4 h-4" /> : <FiEye className="w-4 h-4" />}
+                {showPassword ? <EyeOffIcon className="w-4 h-4" aria-hidden /> : <EyeOnIcon className="w-4 h-4" aria-hidden />}
               </button>
             </div>
             {errors.password && (
@@ -427,23 +427,23 @@ export default function Signup() {
             {formData.password && (
               <div className="mt-2.5 p-2.5 bg-[#fafafa] border border-[#ebebeb] rounded-md space-y-1.5 text-xs text-[#4d4d4d]">
                 <div className="flex items-center gap-1.5">
-                  <FaCircleCheck className={`w-3.5 h-3.5 shrink-0 overflow-visible transition-colors ${checks.length ? "text-emerald-500" : "text-gray-300"}`} />
+                  <CheckTickCircleSolidIcon className={`w-3.5 h-3.5 shrink-0 overflow-visible transition-colors ${checks.length ? "text-emerald-500" : "text-gray-300"}`} aria-hidden />
                   <span>8 characters</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <FaCircleCheck className={`w-3.5 h-3.5 shrink-0 overflow-visible transition-colors ${checks.uppercase ? "text-emerald-500" : "text-gray-300"}`} />
+                  <CheckTickCircleSolidIcon className={`w-3.5 h-3.5 shrink-0 overflow-visible transition-colors ${checks.uppercase ? "text-emerald-500" : "text-gray-300"}`} aria-hidden />
                   <span>Uppercase letter</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <FaCircleCheck className={`w-3.5 h-3.5 shrink-0 overflow-visible transition-colors ${checks.lowercase ? "text-emerald-500" : "text-gray-300"}`} />
+                  <CheckTickCircleSolidIcon className={`w-3.5 h-3.5 shrink-0 overflow-visible transition-colors ${checks.lowercase ? "text-emerald-500" : "text-gray-300"}`} aria-hidden />
                   <span>Lowercase letter</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <FaCircleCheck className={`w-3.5 h-3.5 shrink-0 overflow-visible transition-colors ${checks.number ? "text-emerald-500" : "text-gray-300"}`} />
+                  <CheckTickCircleSolidIcon className={`w-3.5 h-3.5 shrink-0 overflow-visible transition-colors ${checks.number ? "text-emerald-500" : "text-gray-300"}`} aria-hidden />
                   <span>Number</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <FaCircleCheck className={`w-3.5 h-3.5 shrink-0 overflow-visible transition-colors ${checks.special ? "text-emerald-500" : "text-gray-300"}`} />
+                  <CheckTickCircleSolidIcon className={`w-3.5 h-3.5 shrink-0 overflow-visible transition-colors ${checks.special ? "text-emerald-500" : "text-gray-300"}`} aria-hidden />
                   <span>Special character</span>
                 </div>
               </div>
@@ -460,7 +460,7 @@ export default function Signup() {
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#8f8f8f]">
-                <FiLock className="w-4 h-4" />
+                <LockCloseIcon className="w-4 h-4" aria-hidden />
               </div>
               <input
                 id="confirmPassword"
@@ -487,9 +487,9 @@ export default function Signup() {
                 aria-label={showConfirmPassword ? "Hide password" : "Show password"}
               >
                 {showConfirmPassword ? (
-                  <FiEyeOff className="w-4 h-4" />
+                  <EyeOffIcon className="w-4 h-4" aria-hidden />
                 ) : (
-                  <FiEye className="w-4 h-4" />
+                  <EyeOnIcon className="w-4 h-4" aria-hidden />
                 )}
               </button>
             </div>
@@ -508,13 +508,13 @@ export default function Signup() {
           >
             {isSubmitting ? (
               <>
-                <FiLoader className="w-4 h-4 animate-spin text-white" />
+                <RefreshIcon className="w-4 h-4 animate-spin text-white" aria-hidden />
                 <span>Creating account...</span>
               </>
             ) : (
               <>
                 <span>Create account</span>
-                <FiArrowRight className="w-4 h-4" />
+                <ArrowRightIcon className="w-4 h-4" aria-hidden />
               </>
             )}
           </button>

@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  FiAlertCircle,
-  FiCheckSquare,
-  FiLoader,
-  FiPlus,
-  FiSearch,
-  FiUsers,
-  FiX,
-} from 'react-icons/fi'
-import { FaFolderOpen } from "react-icons/fa6";
+  AlertCircleIcon,
+  CheckTickSquareIcon,
+  FolderIcon,
+  MultipleCrossCancelIcon,
+  PlusIcon,
+  RefreshIcon,
+  SearchIcon,
+  UserCircleIcon,
+} from '../components/icons'
 import Sidebar from '../components/Sidebar'
 import {
   addMemberToProject,
@@ -186,7 +186,7 @@ const Team = () => {
                 onClick={openInvite}
                 className="inline-flex h-10 items-center justify-center gap-2 rounded-[6px] bg-[#171717] px-4 text-sm font-medium text-white transition-colors hover:bg-[#4d4d4d]"
               >
-                <FiPlus className="h-4 w-4" /> Invite Member
+                <PlusIcon className="h-4 w-4" aria-hidden /> Invite Member
               </button>
             )}
           </header>
@@ -196,7 +196,7 @@ const Team = () => {
               role="status"
               className="mt-6 flex items-center gap-2 rounded-[6px] border border-[#ffefcf] bg-[#fffaf0] px-4 py-3 text-sm text-[#ab570a]"
             >
-              <FiAlertCircle className="h-4 w-4 shrink-0" />
+              <AlertCircleIcon className="h-4 w-4 shrink-0" aria-hidden />
               {error}
             </p>
           )}
@@ -206,21 +206,21 @@ const Team = () => {
             aria-label="Team summary"
           >
             <SummaryCard
-              icon={<FiUsers />}
+              icon={<UserCircleIcon aria-hidden />}
               label="Total members"
               value={loading ? '—' : members.length}
               pill="All members"
               tone="blue"
             />
             <SummaryCard
-              icon={<FaFolderOpen />}
+              icon={<FolderIcon aria-hidden />}
               label="Active projects"
               value={loading ? '—' : projects.length}
               pill="All projects"
               tone="green"
             />
             <SummaryCard
-              icon={<FiCheckSquare />}
+              icon={<CheckTickSquareIcon aria-hidden />}
               label="Total tasks"
               value={loading ? '—' : taskCount}
               pill="Across projects"
@@ -233,7 +233,7 @@ const Team = () => {
               Search team members
             </label>
             <div className="relative">
-              <FiSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8f8f8f]" />
+              <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8f8f8f]" aria-hidden />
               <input
                 id="team-search"
                 type="search"
@@ -248,7 +248,7 @@ const Team = () => {
                   onClick={() => setSearch('')}
                   className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-[#171717] transition-colors hover:bg-[#fafafa] focus:outline-none focus:ring-2 focus:ring-[#171717]/20"
                 >
-                  <FiX className="h-4 w-4" />
+                  <MultipleCrossCancelIcon className="h-4 w-4" aria-hidden />
                 </div>
               )}
             </div>
@@ -427,7 +427,7 @@ const Team = () => {
                 disabled={inviting || !selectedProject}
                 className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[6px] bg-[#171717] px-4 text-sm font-medium text-white hover:bg-[#4d4d4d] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {inviting && <FiLoader className="h-4 w-4 animate-spin" />}Send
+                {inviting && <RefreshIcon className="h-4 w-4 animate-spin" aria-hidden />}Send
                 Invite
               </button>
             </form>

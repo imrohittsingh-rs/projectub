@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { FiAlertCircle, FiPlus, FiX } from "react-icons/fi";
+import {
+  AlertCircleIcon,
+  MultipleCrossCancelIcon,
+  PlusIcon,
+} from "../icons";
 import {
   getProjectMembers,
   addMemberToProject,
@@ -103,7 +107,7 @@ const MembersTab = ({ projectId, userRole, currentUserId }) => {
     <div>
       {error && (
         <div className="mb-4 flex items-center gap-2 rounded-md border border-[#fecaca] bg-[#fff5f5] px-3 py-2 text-xs text-[#c50000]">
-          <FiAlertCircle className="h-3.5 w-3.5 shrink-0" />
+          <AlertCircleIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
           {error}
         </div>
       )}
@@ -112,7 +116,7 @@ const MembersTab = ({ projectId, userRole, currentUserId }) => {
         <div className="mb-4">
           {!showAdd ? (
             <ActionBtn onClick={() => setShowAdd(true)}>
-              <FiPlus className="h-3.5 w-3.5" />
+              <PlusIcon className="h-3.5 w-3.5" aria-hidden />
               Add Member
             </ActionBtn>
           ) : (
@@ -237,9 +241,10 @@ const MembersTab = ({ projectId, userRole, currentUserId }) => {
                   <button
                     type="button"
                     onClick={() => handleRemove(user._id)}
+                    aria-label={`Remove ${user.fullName || user.username}`}
                     className="p-1 text-[#a1a1a1] hover:text-[#ee0000] rounded-sm transition-colors"
                   >
-                    <FiX className="h-4 w-4" />
+                    <MultipleCrossCancelIcon className="h-4 w-4" aria-hidden />
                   </button>
                 )}
               </div>

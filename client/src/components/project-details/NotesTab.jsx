@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { FiAlertCircle, FiPlus, FiEdit2 } from "react-icons/fi";
-import { FaTrash } from "react-icons/fa";
+import {
+  AlertCircleIcon,
+  DeleteDustbin01Icon,
+  PencilEditIcon,
+  PlusIcon,
+} from "../icons";
 import {
   getNotes,
   createNote,
@@ -88,7 +92,7 @@ const NotesTab = ({ projectId, userRole }) => {
     <div>
       {error && (
         <div className="mb-4 flex items-center gap-2 rounded-md border border-[#fecaca] bg-[#fff5f5] px-3 py-2 text-xs text-[#c50000]">
-          <FiAlertCircle className="h-3.5 w-3.5 shrink-0" />
+          <AlertCircleIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
           {error}
         </div>
       )}
@@ -101,7 +105,7 @@ const NotesTab = ({ projectId, userRole }) => {
               setDraft("");
             }}
           >
-            <FiPlus className="h-3.5 w-3.5" />
+            <PlusIcon className="h-3.5 w-3.5" aria-hidden />
             New Note
           </ActionBtn>
         </div>
@@ -175,7 +179,7 @@ const NotesTab = ({ projectId, userRole }) => {
                       title="Edit note"
                       className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#ebebeb] bg-gray-100/50 text-[#171717] transition-colors hover:border-[#171717] hover:text-[#171717] cursor-pointer"
                     >
-                      <FiEdit2 className="h-4 w-4" />
+                      <PencilEditIcon className="h-4 w-4" aria-hidden />
                     </button>
                     <button
                       type="button"
@@ -184,7 +188,7 @@ const NotesTab = ({ projectId, userRole }) => {
                       title="Delete note"
                       className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#ffdada] text-[#ff2d3d] transition-colors hover:bg-[#fff5f5] hover:border-[#ffb8b8] cursor-pointer"
                     >
-                      <FaTrash className="h-4 w-4" />
+                      <DeleteDustbin01Icon className="h-4 w-4" aria-hidden />
                     </button>
                   </div>
                 )}

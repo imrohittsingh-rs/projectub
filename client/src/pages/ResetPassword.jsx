@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { FiAlertCircle, FiLoader, FiLock } from "react-icons/fi";
-import { FaCircleCheck } from "react-icons/fa6";
+import {
+  AlertCircleIcon,
+  CheckTickCircleSolidIcon,
+  LockCloseIcon,
+  RefreshIcon,
+} from "../components/icons";
 import { useAuth } from "../context/AuthContext";
 import toast from "../utils/toast.js";
 
@@ -109,7 +113,7 @@ const ResetPassword = () => {
                 role="alert"
                 className="mt-5 flex items-start gap-2 rounded-md border border-[#fecaca] bg-[#fff5f5] p-3 text-sm text-[#c50000]"
               >
-                <FiAlertCircle
+                <AlertCircleIcon
                   className="mt-0.5 h-4 w-4 shrink-0"
                   aria-hidden="true"
                 />
@@ -125,7 +129,7 @@ const ResetPassword = () => {
                   New password
                 </label>
                 <div className="relative">
-                  <FiLock
+                  <LockCloseIcon
                     className="absolute left-3 top-3 h-4 w-4 text-[#8f8f8f]"
                     aria-hidden="true"
                   />
@@ -173,7 +177,7 @@ const ResetPassword = () => {
                     ["special", "Special character"],
                   ].map(([key, label]) => (
                     <div key={key} className="flex items-center gap-1.5">
-                      <FaCircleCheck
+                      <CheckTickCircleSolidIcon
                         className={`h-3.5 w-3.5 shrink-0 transition-colors ${
                           checks[key] ? "text-emerald-500" : "text-gray-300"
                         }`}
@@ -193,7 +197,7 @@ const ResetPassword = () => {
                   Confirm new password
                 </label>
                 <div className="relative">
-                  <FiLock
+                  <LockCloseIcon
                     className="absolute left-3 top-3 h-4 w-4 text-[#8f8f8f]"
                     aria-hidden="true"
                   />
@@ -237,7 +241,7 @@ const ResetPassword = () => {
                 className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[#171717] px-4 text-sm font-medium text-white hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {saving && (
-                  <FiLoader
+                  <RefreshIcon
                     className="h-4 w-4 animate-spin"
                     aria-hidden="true"
                   />

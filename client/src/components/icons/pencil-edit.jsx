@@ -1,0 +1,7 @@
+export function PencilEditIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" aria-hidden="true" {...props}>
+      <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3.066 18.315c.01-.377.014-.565.06-.742q.06-.237.19-.445c.096-.155.228-.288.494-.555l13.053-13.11c.523-.525 1.341-.614 1.964-.212c.781.504 1.441 1.175 1.932 1.965c.404.65.273 1.473-.258 2.006L7.528 20.252c-.275.277-.413.415-.574.514c-.142.087-.298.151-.46.19c-.183.045-.378.044-.767.044L3 20.995z" fill="none" />
+    </svg>
+  )
+}

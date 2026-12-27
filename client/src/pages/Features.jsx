@@ -2,17 +2,15 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { motion as Motion } from "motion/react";
 import {
-  FaArrowRight,
-  FaPen,
-  FaTrash,
-  FaCheck,
-  FaNoteSticky,
-  FaFolderOpen,
-  FaListCheck,
-} from "react-icons/fa6";
-import { IoMdDoneAll } from "react-icons/io";
-import { RiProgress5Line } from "react-icons/ri";
-import { BsArrowReturnRight } from "react-icons/bs";
+  ArrowRightIcon,
+  CheckTickCircleBrokenIcon,
+  CheckTickCircleSolidIcon,
+  CheckTickSquareIcon,
+  DeleteDustbin01Icon,
+  File02Icon,
+  FolderIcon,
+  PencilEditIcon,
+} from "../components/icons";
 import { useAuth } from "../context/AuthContext";
 import image1 from "../assets/image1.webp";
 import image2 from "../assets/image2.webp";
@@ -49,25 +47,25 @@ const actions = [
   {
     label: "Edit Tasks",
     desc: "Update details as work evolves",
-    icon: <FaPen className="text-blue-500" size={10} />,
+    icon: <PencilEditIcon className="h-3 w-3 text-blue-500" aria-hidden />,
     bg: "bg-blue-50",
   },
   {
     label: "Assign Members",
     desc: "Give every task a clear owner",
-    icon: <FaTrash className="text-red-500" size={10} />,
+    icon: <DeleteDustbin01Icon className="h-3 w-3 text-red-500" aria-hidden />,
     bg: "bg-red-50",
   },
   {
     label: "Track Status",
     desc: "Move work from todo to done",
-    icon: <RiProgress5Line className="text-orange-500" size={10} />,
+    icon: <CheckTickCircleBrokenIcon className="h-3 w-3 text-orange-500" aria-hidden />,
     bg: "bg-zinc-100",
   },
   {
     label: "Add Notes",
     desc: "Keep important context close",
-    icon: <FaNoteSticky className="text-emerald-500" size={10} />,
+    icon: <File02Icon className="h-3 w-3 text-emerald-500" aria-hidden />,
     bg: "bg-emerald-50",
   },
 ];
@@ -76,28 +74,28 @@ const taskStats = [
   {
     label: "Total",
     count: 4,
-    icon: <FaListCheck size={12} />,
+    icon: <CheckTickSquareIcon className="h-3 w-3" aria-hidden />,
     badge: "bg-[#edf4ff] text-[#1769e0]",
     badgeLabel: "All tasks",
   },
   {
     label: "Projects",
     count: 3,
-    icon: <FaFolderOpen size={12} />,
+    icon: <FolderIcon className="h-3 w-3" aria-hidden />,
     badge: "bg-[#f2f2f2] text-[#4d4d4d]",
     badgeLabel: "All projects",
   },
   {
     label: "In Progress",
     count: 2,
-    icon: <RiProgress5Line size={13} />,
+    icon: <CheckTickCircleBrokenIcon className="h-3.5 w-3.5" aria-hidden />,
     badge: "bg-[#fff3e0] text-[#ab570a]",
     badgeLabel: "Active work",
   },
   {
     label: "Done",
     count: 1,
-    icon: <IoMdDoneAll size={11} />,
+    icon: <CheckTickCircleSolidIcon className="h-3 w-3" aria-hidden />,
     badge: "bg-[#d9f7ec] text-[#13795b]",
     badgeLabel: "Completed",
   },
@@ -194,9 +192,9 @@ const Features = () => {
                       </span>
                     </div>
                     <div className="flex items-center gap-1 text-sm text-gray-400">
-                      <BsArrowReturnRight
-                        className="text-black shrink-0"
-                        size={10}
+                      <ArrowRightIcon
+                        className="h-3 w-3 shrink-0 text-black"
+                        aria-hidden
                       />
                       <span className="truncate max-w-[130px] sm:max-w-[180px] hover:underline text-xs">
                         {task.project}
@@ -305,9 +303,7 @@ const Features = () => {
                 </div>
 
                 {/* Green check mark */}
-                <div className="w-4 h-4 rounded-full bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0">
-                  <FaCheck className="text-emerald-600" size={8} />
-                </div>
+                <CheckTickCircleSolidIcon className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
               </div>
             ))}
           </div>
@@ -332,7 +328,7 @@ const Features = () => {
                 className="w-full sm:w-auto bg-black hover:bg-zinc-950 text-white font-semibold px-6 py-3.5 rounded-xl text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-1.5 active:scale-[0.98] cursor-pointer"
               >
                 Get Started for Free
-                <FaArrowRight size={14} />
+                <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden />
               </Link>
             ) : (
               <Link
@@ -340,7 +336,7 @@ const Features = () => {
                 className="w-full sm:w-auto bg-black hover:bg-zinc-950 text-white font-semibold px-6 py-3.5 rounded-xl text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-1.5 active:scale-[0.98] cursor-pointer"
               >
                 Open Your Dashboard
-                <FaArrowRight size={14} />
+                <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden />
               </Link>
             )}
             {!user ? (

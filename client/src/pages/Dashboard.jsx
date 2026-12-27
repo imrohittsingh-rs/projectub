@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { BsArrowReturnRight } from "react-icons/bs";
-import { FaTasks } from "react-icons/fa";
-import { RiProgress5Line } from "react-icons/ri";
-import { IoMdDoneAll } from "react-icons/io";
-import { FaFolderOpen } from "react-icons/fa6";
+import {
+  ArrowRightIcon,
+  CheckTickCircleBrokenIcon,
+  CheckTickCircleSolidIcon,
+  ClipboardCheckIcon,
+  FolderIcon,
+} from "../components/icons";
 import { Link, useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import Loader from "../components/Loadingspinner";
@@ -16,28 +18,28 @@ const EMPTY_LIST = [];
 
 const SUMMARY_CARDS = [
   {
-    icon: <FaTasks className="h-3.5 w-3.5" aria-hidden="true" />,
+    icon: <ClipboardCheckIcon className="h-3.5 w-3.5" aria-hidden="true" />,
     label: "Total",
     getValue: (summary) => summary.total,
     pill: "All tasks",
     pillClass: "bg-[#eef5ff] text-[#2672d8]",
   },
   {
-    icon: <FaFolderOpen className="h-3.5 w-3.5" aria-hidden="true" />,
+    icon: <FolderIcon className="h-3.5 w-3.5" aria-hidden="true" />,
     label: "Projects",
     getValue: (_, projectCount) => projectCount,
     pill: "All projects",
     pillClass: "bg-[#f2f2f2] text-[#4d4d4d]",
   },
   {
-    icon: <RiProgress5Line className="h-3.5 w-3.5" aria-hidden="true" />,
+    icon: <CheckTickCircleBrokenIcon className="h-3.5 w-3.5" aria-hidden="true" />,
     label: "In Progress",
     getValue: (summary) => summary.inProgress,
     pill: "Active work",
     pillClass: "bg-[#fff3e0] text-[#ab570a]",
   },
   {
-    icon: <IoMdDoneAll className="h-3.5 w-3.5" aria-hidden="true" />,
+    icon: <CheckTickCircleSolidIcon className="h-3.5 w-3.5" aria-hidden="true" />,
     label: "Done",
     getValue: (summary) => summary.completed,
     pill: "Completed",
@@ -346,7 +348,7 @@ const TaskItem = ({ task }) => (
         <span className="truncate">{task.title}</span>
       </p>
       <p className="mt-0.5 flex min-w-0 items-center gap-1 truncate text-xs text-[#8f8f8f]">
-        <BsArrowReturnRight
+        <ArrowRightIcon
           className="h-3.5 w-3.5 shrink-0 text-[#4d4d4d]"
           aria-hidden="true"
         />

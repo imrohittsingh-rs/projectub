@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { BsArrowReturnRight } from "react-icons/bs";
 import {
-  FiAlertCircle,
-  FiChevronDown,
-  FiSearch,
-  FiX,
-} from "react-icons/fi";
+  AlertCircleIcon,
+  ArrowRightIcon,
+  ChevronDownIcon,
+  MultipleCrossCancelIcon,
+  SearchIcon,
+} from "../components/icons";
 import Sidebar from "../components/Sidebar";
 import Loader from "../components/Loadingspinner";
 import { getProjects } from "../services/projectService";
@@ -169,7 +169,7 @@ const AllTasks = () => {
               role="status"
               className="mt-6 flex items-center gap-2 rounded-md border border-[#ffefcf] bg-[#fffaf0] px-4 py-3 text-sm text-[#ab570a]"
             >
-              <FiAlertCircle className="h-4 w-4 shrink-0" />
+              <AlertCircleIcon className="h-4 w-4 shrink-0" aria-hidden />
               {error}
             </p>
           )}
@@ -177,7 +177,7 @@ const AllTasks = () => {
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <label className="relative min-w-0 flex-1">
               <span className="sr-only">Search tasks or projects</span>
-              <FiSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8f8f8f]" />
+              <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8f8f8f]" aria-hidden />
               <input
                 type="search"
                 value={search}
@@ -192,7 +192,7 @@ const AllTasks = () => {
                   onClick={() => setSearch("")}
                   className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-[#171717] transition-colors hover:bg-[#fafafa] focus:outline-none focus:ring-2 focus:ring-[#171717]/20"
                 >
-                  <FiX className="h-4 w-4" />
+                  <MultipleCrossCancelIcon className="h-4 w-4" aria-hidden />
                 </button>
               )}
             </label>
@@ -213,7 +213,7 @@ const AllTasks = () => {
                   {statusFilter !== "all" && <StatusBadge status={statusFilter} />}
                   {selectedStatus?.label}
                 </span>
-                <FiChevronDown
+                <ChevronDownIcon
                   className={`h-4 w-4 transition-transform ${
                     isStatusMenuOpen ? "rotate-180" : ""
                   }`}
@@ -286,7 +286,7 @@ const AllTasks = () => {
                         {task.title}
                       </p>
                       <p className="mt-1 flex min-w-0 items-center gap-1 truncate text-xs text-[#8f8f8f]">
-                        <BsArrowReturnRight
+                        <ArrowRightIcon
                           className="h-3.5 w-3.5 shrink-0"
                           aria-hidden="true"
                         />
