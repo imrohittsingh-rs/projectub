@@ -1,4 +1,4 @@
-import { createElement, useState } from "react";
+import { useState } from "react";
 import { motion as Motion } from "motion/react";
 import {
   ArrowRightIcon,
@@ -6,6 +6,15 @@ import {
   CheckTickCircleIcon,
   UserCircleIcon,
 } from "../components/icons";
+import ReturnRightArrow from "../components/ReturnRightArrow";
+import Dropdown from "../components/Dropdown";
+import { EMAIL_REGEX } from "../utils/validation";
+
+const TOPIC_OPTIONS = [
+  { value: "Teams and projects", label: "Teams and projects" },
+  { value: "Account support", label: "Account support" },
+  { value: "Feedback or something else", label: "Feedback or something else" },
+];
 
 const initialForm = { name: "", email: "", subject: "", message: "" };
 
@@ -19,7 +28,7 @@ const validateField = (name, value) => {
 
   if (name === "email") {
     if (!trimmedValue) return "Please enter your email address.";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedValue)) {
+    if (!EMAIL_REGEX.test(trimmedValue)) {
       return "Enter a valid email address.";
     }
   }
@@ -182,10 +191,7 @@ const Contact = () => {
                     <span className="truncate">{title}</span>
                   </h3>
                   <p className="flex items-start gap-2 text-sm leading-5 text-[#8f8f8f]">
-                    <ArrowRightIcon
-                      aria-hidden="true"
-                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-black"
-                    />
+                    <ReturnRightArrow className="mt-0.5 h-3.5 w-3.5 shrink-0 text-black" />
                     <span className="min-w-0 break-words">{subtitle}</span>
                   </p>
                 </div>
@@ -286,25 +292,36 @@ const Contact = () => {
               >
                 What can we help with?
               </label>
-              <select
+              <Dropdown
                 id="contact-subject"
-                name="subject"
                 value={form.subject}
-                onChange={updateField}
-                onBlur={validateOnBlur}
-                aria-invalid={Boolean(errors.subject)}
-                aria-describedby={
+                onChange={(value) => {
+                  setForm((current) => ({ ...current, subject: value }));
+                  if (errors.subject) {
+                    setErrors((current) => ({
+                      ...current,
+                      subject: validateField("subject", value),
+                    }));
+                  }
+                  setStatus("");
+                }}
+                onBlur={() =>
+                  setErrors((current) => ({
+                    ...current,
+                    subject: validateField("subject", form.subject),
+                  }))
+                }
+                options={TOPIC_OPTIONS}
+                placeholder="Select a topic"
+                ariaLabel="What can we help with?"
+                ariaInvalid={Boolean(errors.subject)}
+                ariaDescribedBy={
                   errors.subject ? "contact-subject-error" : undefined
                 }
-                className={`h-10 ${fieldClassName(Boolean(errors.subject))}`}
-              >
-                <option value="" disabled>
-                  Select a topic
-                </option>
-                <option>Teams and projects</option>
-                <option>Account support</option>
-                <option>Feedback or something else</option>
-              </select>
+                buttonClassName={`h-10 rounded-[6px] border bg-white px-3 text-sm text-[#171717] ${
+                  errors.subject ? "border-[#ee0000]" : "border-[#ebebeb]"
+                }`}
+              />
               {errors.subject && (
                 <p
                   id="contact-subject-error"

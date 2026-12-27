@@ -11,11 +11,14 @@ import {
   deleteMember,
 } from "../../services/projectService";
 import Loader from "../Loadingspinner";
+import ConfirmDialog from "../ConfirmDialog";
+import Dropdown from "../Dropdown";
 import { ActionBtn, Input } from "./shared";
 import { initials, ROLE_CONFIG } from "./sharedData";
+import { ROLE_OPTIONS } from "../../utils/user";
 import toast from "../../utils/toast.js";
 
-const MembersTab = ({ projectId, userRole, currentUserId }) => {
+const MembersTab = ({ projectId, userRole, currentUserId, projectCreatedBy }) => {
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -23,6 +26,8 @@ const MembersTab = ({ projectId, userRole, currentUserId }) => {
   const [addEmail, setAddEmail] = useState("");
   const [addRole, setAddRole] = useState("member");
   const [adding, setAdding] = useState(false);
+  const [memberToRemove, setMemberToRemove] = useState(null);
+  const [removing, setRemoving] = useState(false);
 
   const isAdmin = userRole === "admin";
   const canAddMembers = isAdmin || userRole === "project_admin";
@@ -90,14 +95,22 @@ const MembersTab = ({ projectId, userRole, currentUserId }) => {
     }
   };
 
-  const handleRemove = async (userId) => {
-    if (!window.confirm("Remove this member from the project?")) return;
+  const handleConfirmRemove = async () => {
+    if (!memberToRemove) return;
+    if (memberToRemove._id === currentUserId || memberToRemove._id === projectCreatedBy) {
+      setMemberToRemove(null);
+      return;
+    }
+    setRemoving(true);
     try {
-      await deleteMember(projectId, userId);
-      setMembers((prev) => prev.filter((m) => m.user._id !== userId));
+      await deleteMember(projectId, memberToRemove._id);
+      setMembers((prev) => prev.filter((m) => m.user._id !== memberToRemove._id));
+      setMemberToRemove(null);
       toast.success("Member removed");
-    } catch {
-      toast.error("Failed to remove member");
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Failed to remove member");
+    } finally {
+      setRemoving(false);
     }
   };
 
@@ -142,16 +155,14 @@ const MembersTab = ({ projectId, userRole, currentUserId }) => {
                   >
                     Role
                   </label>
-                  <select
+                  <Dropdown
                     id="add-member-role"
                     value={addRole}
-                    onChange={(e) => setAddRole(e.target.value)}
-                    className="w-full h-9 px-3 text-sm bg-white border border-[#ebebeb] rounded-md text-[#171717] focus:outline-none focus:border-[#171717] transition-colors"
-                  >
-                    <option value="member">Member</option>
-                    <option value="project_admin">Project Admin</option>
-                    <option value="admin">Admin</option>
-                  </select>
+                    onChange={setAddRole}
+                    options={ROLE_OPTIONS}
+                    ariaLabel="Role"
+                    buttonClassName="h-9 rounded-md border border-[#ebebeb] bg-white px-3 text-sm text-[#171717] hover:border-[#d9d9d9]"
+                  />
                 </div>
               )}
               {!isAdmin && (
@@ -185,6 +196,15 @@ const MembersTab = ({ projectId, userRole, currentUserId }) => {
             const roleCfg = ROLE_CONFIG[m.role] || ROLE_CONFIG.member;
             const user = m.user;
             const isCurrentUser = user._id === currentUserId;
+            const isCreator =
+              Boolean(projectCreatedBy) && user._id === projectCreatedBy;
+            const isProtected = isCurrentUser || isCreator;
+            const protectionTitle = isCurrentUser
+              ? "You cannot remove yourself from the project"
+              : "The project creator cannot be removed from the project";
+            const roleProtectionTitle = isCurrentUser
+              ? "You cannot change your own project role"
+              : "The project creator's role cannot be changed";
             return (
               <div
                 key={m._id}
@@ -213,22 +233,18 @@ const MembersTab = ({ projectId, userRole, currentUserId }) => {
                 </div>
 
                 {isAdmin ? (
-                  <select
-                    value={m.role}
-                    onChange={(e) => handleRoleChange(user._id, e.target.value)}
-                    disabled={isCurrentUser}
-                    aria-label={`Role for ${user.fullName || user.username}`}
-                    title={
-                      isCurrentUser
-                        ? "You cannot change your own project role"
-                        : undefined
-                    }
-                    className="h-7 rounded-md border border-[#ebebeb] bg-white px-2 text-[11px] text-[#4d4d4d] focus:outline-none"
-                  >
-                    <option value="member">Member</option>
-                    <option value="project_admin">Project Admin</option>
-                    <option value="admin">Admin</option>
-                  </select>
+                  <div title={isProtected ? roleProtectionTitle : undefined}>
+                    <Dropdown
+                      value={m.role}
+                      onChange={(newRole) => handleRoleChange(user._id, newRole)}
+                      options={ROLE_OPTIONS}
+                      disabled={isProtected}
+                      align="right"
+                      ariaLabel={`Role for ${user.fullName || user.username}`}
+                      buttonClassName="h-8 rounded-lg border border-[#ebebeb] bg-white px-2.5 text-xs font-medium text-[#4d4d4d] hover:border-[#d9d9d9] disabled:opacity-70"
+                      menuClassName="min-w-[150px]"
+                    />
+                  </div>
                 ) : (
                   <span
                     className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${roleCfg.badge}`}
@@ -240,9 +256,11 @@ const MembersTab = ({ projectId, userRole, currentUserId }) => {
                 {isAdmin && (
                   <button
                     type="button"
-                    onClick={() => handleRemove(user._id)}
+                    disabled={isProtected}
+                    onClick={() => setMemberToRemove(user)}
                     aria-label={`Remove ${user.fullName || user.username}`}
-                    className="p-1 text-[#a1a1a1] hover:text-[#ee0000] rounded-sm transition-colors"
+                    title={isProtected ? protectionTitle : undefined}
+                    className="rounded-sm p-1 text-[#a1a1a1] transition-colors hover:text-[#ee0000] disabled:cursor-not-allowed disabled:text-[#d4d4d4] disabled:hover:text-[#d4d4d4]"
                   >
                     <MultipleCrossCancelIcon className="h-4 w-4" aria-hidden />
                   </button>
@@ -252,6 +270,17 @@ const MembersTab = ({ projectId, userRole, currentUserId }) => {
           })
         )}
       </div>
+
+      <ConfirmDialog
+        isOpen={Boolean(memberToRemove)}
+        title="Remove member"
+        message={`Are you sure you want to remove ${memberToRemove?.fullName || memberToRemove?.username || "this member"} from this project?`}
+        confirmLabel="Remove"
+        loadingLabel="Removing..."
+        loading={removing}
+        onConfirm={handleConfirmRemove}
+        onCancel={() => setMemberToRemove(null)}
+      />
     </div>
   );
 };

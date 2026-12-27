@@ -15,6 +15,8 @@ import {
 import Sidebar from "../components/Sidebar";
 import { useAuth } from "../context/AuthContext";
 import toast from "../utils/toast.js";
+import { getAvatarUrl, getUserInitials } from "../utils/user";
+import { getPasswordChecks } from "../utils/validation";
 
 const PasswordInput = ({
   id,
@@ -95,16 +97,9 @@ const Profile = () => {
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [avatarError, setAvatarError] = useState("");
 
-  const avatarUrl =
-    user?.avatar?.url || (typeof user?.avatar === "string" ? user.avatar : "");
+  const avatarUrl = getAvatarUrl(user);
 
-  const passwordChecks = {
-    length: passwords.newPassword.length >= 8,
-    uppercase: /[A-Z]/.test(passwords.newPassword),
-    lowercase: /[a-z]/.test(passwords.newPassword),
-    number: /[0-9]/.test(passwords.newPassword),
-    special: /[^A-Za-z0-9]/.test(passwords.newPassword),
-  };
+  const passwordChecks = getPasswordChecks(passwords.newPassword);
   const isNewPasswordValid = Object.values(passwordChecks).every(Boolean);
 
   const passwordErrors = {
@@ -164,16 +159,7 @@ const Profile = () => {
     }
   };
 
-  const getInitials = () => {
-    if (!user) return "U";
-    if (user.fullName) {
-      const parts = user.fullName.trim().split(" ");
-      return parts.length > 1
-        ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
-        : user.fullName.slice(0, 2).toUpperCase();
-    }
-    return (user.username || "U").slice(0, 2).toUpperCase();
-  };
+  const getInitials = () => getUserInitials(user);
 
   const handlePasswordChange = async (e) => {
     e.preventDefault();

@@ -11,9 +11,7 @@ import {
 import { useAuth } from "../context/AuthContext.jsx";
 import toast from "../utils/toast.js";
 import ForgotPassword from "../components/ForgotPassword.jsx";
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const USERNAME_REGEX = /^[a-z0-9_]{3,20}$/;
+import { EMAIL_REGEX, USERNAME_REGEX } from "../utils/validation";
 
 export default function Login() {
   const { user, login, forgotPassword } = useAuth();

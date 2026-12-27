@@ -13,6 +13,7 @@ import {
 } from "../components/icons";
 import { useAuth } from "../context/AuthContext";
 import FeatureCard from "../components/FeatureCard";
+import ReturnRightArrow from "../components/ReturnRightArrow";
 
 const CoreFeatures = [
   {
@@ -189,10 +190,7 @@ const Features = () => {
                       </span>
                     </div>
                     <div className="flex items-center gap-1 text-sm text-gray-400">
-                      <ArrowRightIcon
-                        className="h-3 w-3 shrink-0 text-black"
-                        aria-hidden
-                      />
+                      <ReturnRightArrow className="h-3 w-3 shrink-0 text-black" />
                       <span className="truncate max-w-[130px] sm:max-w-[180px] hover:underline text-xs">
                         {task.project}
                       </span>

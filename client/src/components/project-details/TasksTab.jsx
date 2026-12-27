@@ -28,9 +28,19 @@ import {
   getTaskById,
 } from "../../services/taskService";
 import Loader from "../Loadingspinner";
+import ConfirmDialog from "../ConfirmDialog";
+import Dropdown from "../Dropdown";
 import { ActionBtn, Input, Textarea } from "./shared";
 import { STATUS_CONFIG } from "./sharedData";
 import toast from "../../utils/toast.js";
+
+const STATUS_OPTIONS = Object.entries(STATUS_CONFIG).map(
+  ([value, { label, dot }]) => ({
+    value,
+    label,
+    dotClass: dot,
+  }),
+);
 
 const TasksTab = ({ projectId, members, userRole }) => {
   const [tasks, setTasks] = useState([]);
@@ -48,6 +58,9 @@ const TasksTab = ({ projectId, members, userRole }) => {
   });
   const [submitting, setSubmitting] = useState(false);
   const [subTaskDrafts, setSubTaskDrafts] = useState({}); // taskId → title
+  const [taskToDelete, setTaskToDelete] = useState(null);
+  const [subTaskToDelete, setSubTaskToDelete] = useState(null); // { taskId, subTask }
+  const [deleting, setDeleting] = useState(false);
 
   const canManage = ["admin", "project_admin"].includes(userRole);
 
@@ -154,19 +167,23 @@ const TasksTab = ({ projectId, members, userRole }) => {
     }
   };
 
-  const handleDeleteTask = async (taskId) => {
-    if (!window.confirm("Delete this task?")) return;
+  const handleConfirmDeleteTask = async () => {
+    if (!taskToDelete) return;
+    setDeleting(true);
     try {
-      await deleteTask(projectId, taskId);
-      setTasks((prev) => prev.filter((t) => t._id !== taskId));
+      await deleteTask(projectId, taskToDelete._id);
+      setTasks((prev) => prev.filter((t) => t._id !== taskToDelete._id));
       toast.success("Task deleted");
       setTaskDetails((prev) => {
         const n = { ...prev };
-        delete n[taskId];
+        delete n[taskToDelete._id];
         return n;
       });
+      setTaskToDelete(null);
     } catch {
       toast.error("Failed to delete task");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -212,21 +229,27 @@ const TasksTab = ({ projectId, members, userRole }) => {
     }
   };
 
-  const handleDeleteSubTask = async (taskId, subTaskId) => {
+  const handleConfirmDeleteSubTask = async () => {
+    if (!subTaskToDelete) return;
+    const { taskId, subTask } = subTaskToDelete;
+    setDeleting(true);
     try {
-      await deleteSubTask(projectId, subTaskId);
+      await deleteSubTask(projectId, subTask._id);
       setTaskDetails((prev) => ({
         ...prev,
         [taskId]: {
           ...prev[taskId],
           subtasks: prev[taskId]?.subtasks?.filter(
-            (st) => st._id !== subTaskId,
+            (st) => st._id !== subTask._id,
           ),
         },
       }));
+      setSubTaskToDelete(null);
       toast.success("Subtask deleted");
     } catch {
       toast.error("Failed to delete subtask");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -347,21 +370,22 @@ const TasksTab = ({ projectId, members, userRole }) => {
                 >
                   Assign to
                 </label>
-                <select
+                <Dropdown
                   id="new-task-assignee"
                   value={newTask.assignedTo}
-                  onChange={(e) =>
-                    setNewTask((p) => ({ ...p, assignedTo: e.target.value }))
+                  onChange={(value) =>
+                    setNewTask((p) => ({ ...p, assignedTo: value }))
                   }
-                  className="w-full h-9 px-3 text-sm bg-white border border-[#ebebeb] rounded-md text-[#171717] focus:outline-none focus:border-[#171717] transition-colors"
-                >
-                  <option value="">Unassigned</option>
-                  {members.map((m) => (
-                    <option key={m.user._id} value={m.user._id}>
-                      {m.user.fullName || m.user.username}
-                    </option>
-                  ))}
-                </select>
+                  options={[
+                    { value: "", label: "Unassigned" },
+                    ...members.map((m) => ({
+                      value: m.user._id,
+                      label: m.user.fullName || m.user.username,
+                    })),
+                  ]}
+                  ariaLabel="Assign to"
+                  buttonClassName="h-9 rounded-md border border-[#ebebeb] bg-white px-3 text-sm text-[#171717] hover:border-[#d9d9d9]"
+                />
               </div>
               <div className="flex gap-2 pt-1">
                 <ActionBtn type="submit" loading={submitting}>
@@ -427,19 +451,16 @@ const TasksTab = ({ projectId, members, userRole }) => {
                   </div>
 
                   {/* Status selector */}
-                  <select
+                  <Dropdown
                     value={task.status}
-                    onChange={(e) => handleStatusChange(task, e.target.value)}
+                    onChange={(status) => handleStatusChange(task, status)}
+                    options={STATUS_OPTIONS}
                     disabled={!canManage}
-                    className={`h-7 rounded-lg border-0 px-2.5 text-xs font-medium focus:outline-none disabled:cursor-default ${cfg.badge}`}
-                    aria-label={`Status for ${task.title}`}
-                  >
-                    {Object.entries(STATUS_CONFIG).map(([val, { label }]) => (
-                      <option key={val} value={val}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
+                    align="right"
+                    ariaLabel={`Status for ${task.title}`}
+                    buttonClassName={`h-7 rounded-lg border-0 px-2.5 text-xs font-medium disabled:cursor-default ${cfg.badge}`}
+                    menuClassName="min-w-[144px]"
+                  />
 
                   {/* Expand button */}
                   <button
@@ -458,7 +479,7 @@ const TasksTab = ({ projectId, members, userRole }) => {
                   {canManage && (
                     <button
                       type="button"
-                      onClick={() => handleDeleteTask(task._id)}
+                      onClick={() => setTaskToDelete(task)}
                       className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[#ffdada] text-[#ff2d3d] transition-colors hover:bg-[#fff5f5] hover:border-[#ffb8b8] cursor-pointer"
                       aria-label={`Delete ${task.title}`}
                     >
@@ -511,7 +532,10 @@ const TasksTab = ({ projectId, members, userRole }) => {
                               <button
                                 type="button"
                                 onClick={() =>
-                                  handleDeleteSubTask(task._id, st._id)
+                                  setSubTaskToDelete({
+                                    taskId: task._id,
+                                    subTask: st,
+                                  })
                                 }
                                 aria-label={`Delete subtask ${st.title}`}
                                 className="p-0.5 text-[#a1a1a1] hover:text-[#ee0000] transition-colors"
@@ -559,6 +583,28 @@ const TasksTab = ({ projectId, members, userRole }) => {
           })}
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(taskToDelete)}
+        title="Delete task"
+        message={`Are you sure you want to delete "${taskToDelete?.title || "this task"}"? This action cannot be undone.`}
+        confirmLabel="Delete"
+        loadingLabel="Deleting..."
+        loading={deleting}
+        onConfirm={handleConfirmDeleteTask}
+        onCancel={() => setTaskToDelete(null)}
+      />
+
+      <ConfirmDialog
+        isOpen={Boolean(subTaskToDelete)}
+        title="Delete subtask"
+        message={`Are you sure you want to delete "${subTaskToDelete?.subTask?.title || "this subtask"}"? This action cannot be undone.`}
+        confirmLabel="Delete"
+        loadingLabel="Deleting..."
+        loading={deleting}
+        onConfirm={handleConfirmDeleteSubTask}
+        onCancel={() => setSubTaskToDelete(null)}
+      />
     </div>
   );
 };

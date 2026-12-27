@@ -5,9 +5,7 @@ import {
   FolderIcon,
   GridDashboard02Icon,
   LogOutRightIcon,
-  MultipleCrossCancelIcon,
   PlusIcon,
-  RefreshIcon,
   Settings01Icon,
   SidebarMenuIcon,
   UserCircleIcon,
@@ -15,7 +13,10 @@ import {
 } from "./icons";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { getProjects, createProject } from "../services/projectService";
+import { getProjects } from "../services/projectService";
+import { getAvatarUrl, getUserInitials } from "../utils/user";
+import CreateProjectModal from "./CreateProjectModal";
+import ConfirmDialog from "./ConfirmDialog";
 
 const DESKTOP_MEDIA_QUERY = "(min-width: 768px)";
 
@@ -36,30 +37,14 @@ const Sidebar = () => {
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const profileMenuRef = useRef(null);
-  const [newName, setNewName] = useState("");
-  const [newDesc, setNewDesc] = useState("");
-  const [creating, setCreating] = useState(false);
-  const [createError, setCreateError] = useState("");
 
   const isVerified = Boolean(user?.isEmailVerified);
-  const avatarUrl =
-    user?.avatar?.url || (typeof user?.avatar === "string" ? user.avatar : "");
+  const avatarUrl = getAvatarUrl(user);
 
-  const getInitials = () => {
-    if (!user) return "U";
-    if (user.fullName) {
-      const parts = user.fullName.trim().split(/\s+/);
-      if (parts.length > 1) {
-        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-      }
-      return user.fullName.slice(0, 2).toUpperCase();
-    }
-    if (user.username) {
-      return user.username.slice(0, 2).toUpperCase();
-    }
-    return "U";
-  };
+  const getInitials = () => getUserInitials(user);
 
   useEffect(() => {
     if (!profileMenuOpen) return undefined;
@@ -126,38 +111,21 @@ const Sidebar = () => {
     };
   }, [user]);
 
-  const handleCreateProject = async (e) => {
-    e.preventDefault();
-    if (!newName.trim()) return;
-    setCreating(true);
-    setCreateError("");
-    try {
-      const res = await createProject({
-        name: newName.trim(),
-        description: newDesc.trim(),
-      });
-      const created = res?.data?.project || res?.data;
-      setShowCreate(false);
-      setNewName("");
-      setNewDesc("");
-      await loadProjects();
-      if (created?._id) navigate(`/projects/${created._id}`);
-    } catch (err) {
-      setCreateError(
-        err?.response?.data?.message || "Failed to create project",
-      );
-    } finally {
-      setCreating(false);
-    }
+  const handleLogoutClick = () => {
+    setProfileMenuOpen(false);
+    setShowLogoutConfirm(true);
   };
 
   const handleLogout = async () => {
+    setSigningOut(true);
     try {
-      setProfileMenuOpen(false);
       await logout();
+      setShowLogoutConfirm(false);
       navigate("/login");
     } catch (err) {
       console.error("Failed to log out:", err);
+    } finally {
+      setSigningOut(false);
     }
   };
 
@@ -363,43 +331,45 @@ const Sidebar = () => {
               className="relative mt-auto shrink-0 border-t border-[#ebebeb] pt-3"
             >
               {profileMenuOpen && !isCollapsed && (
-                <div
-                  role="menu"
-                  aria-orientation="vertical"
-                  aria-labelledby="sidebar-profile-button"
-                  className="mb-2 flex flex-col gap-1 rounded-xl border border-[#ebebeb] bg-white p-1.5 shadow-[0_2px_2px_rgba(0,0,0,0.03),0_8px_16px_-4px_rgba(0,0,0,0.08)] md:absolute md:bottom-full md:left-0 md:right-0 md:z-40 md:mb-2"
-                >
-                  <Link
-                    to="/profile"
-                    onClick={() => setProfileMenuOpen(false)}
-                    className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-[#171717] transition-colors hover:bg-[#f2f2f2]"
-                    role="menuitem"
+                <div className="mb-2 md:absolute md:bottom-full md:left-0 md:right-0 md:z-40 md:mb-0 md:pb-2">
+                  <div
+                    role="menu"
+                    aria-orientation="vertical"
+                    aria-labelledby="sidebar-profile-button"
+                    className="flex flex-col gap-1 rounded-xl border border-[#ebebeb] bg-white p-1.5 shadow-[0_2px_2px_rgba(0,0,0,0.03),0_8px_16px_-4px_rgba(0,0,0,0.08)]"
                   >
-                    <UserIcon className="h-4 w-4 text-[#4d4d4d]" aria-hidden />
-                    <span>Profile</span>
-                  </Link>
-                  <Link
-                    to="/profile"
-                    onClick={() => setProfileMenuOpen(false)}
-                    className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-[#171717] transition-colors hover:bg-[#f2f2f2]"
-                    role="menuitem"
-                  >
-                    <Settings01Icon
-                      className="h-4 w-4 text-[#4d4d4d]"
-                      aria-hidden
-                    />
-                    <span>Settings</span>
-                  </Link>
-                  <div className="mt-1 border-t border-[#f2f2f2] pt-1">
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-md bg-[#fee2e2]/60 px-2.5 py-2 text-left text-sm font-medium text-[#ee0000] transition-colors hover:bg-[#fee2e2]"
+                    <Link
+                      to="/profile"
+                      onClick={() => setProfileMenuOpen(false)}
+                      className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-[#171717] transition-colors duration-150 hover:bg-[#f2f2f2]"
                       role="menuitem"
                     >
-                      <LogOutRightIcon className="h-4 w-4" aria-hidden />
-                      <span>Sign Out</span>
-                    </button>
+                      <UserIcon className="h-4 w-4 text-[#4d4d4d]" aria-hidden />
+                      <span>Profile</span>
+                    </Link>
+                    <Link
+                      to="/profile"
+                      onClick={() => setProfileMenuOpen(false)}
+                      className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-[#171717] transition-colors duration-150 hover:bg-[#f2f2f2]"
+                      role="menuitem"
+                    >
+                      <Settings01Icon
+                        className="h-4 w-4 text-[#4d4d4d]"
+                        aria-hidden
+                      />
+                      <span>Settings</span>
+                    </Link>
+                    <div className="mt-1 border-t border-[#f2f2f2] pt-1">
+                      <button
+                        type="button"
+                        onClick={handleLogoutClick}
+                        className="flex w-full cursor-pointer items-center gap-2.5 rounded-md bg-[#fee2e2]/60 px-2.5 py-2 text-left text-sm font-medium text-[#ee0000] transition-colors duration-150 hover:bg-[#fee2e2]"
+                        role="menuitem"
+                      >
+                        <LogOutRightIcon className="h-4 w-4" aria-hidden />
+                        <span>Sign Out</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               )}
@@ -412,12 +382,18 @@ const Sidebar = () => {
                 aria-haspopup="menu"
                 aria-label="Open profile menu"
                 title={isCollapsed ? user?.fullName || user?.username || "Profile" : undefined}
-                className="flex h-12 w-full cursor-pointer items-center overflow-hidden rounded-md text-left transition-colors hover:bg-[#fafafa] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0070f3]"
+                className={`group/profile flex h-12 w-full cursor-pointer items-center overflow-hidden rounded-md text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0070f3] ${
+                  profileMenuOpen ? "bg-[#f2f2f2]" : "hover:bg-[#f2f2f2]"
+                }`}
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center">
+                <span className="flex h-12 w-11 shrink-0 items-center justify-center">
                   <span className="relative shrink-0">
                     <span
-                      className={`block h-8 w-8 overflow-hidden rounded-full bg-white p-[1.5px] transition-colors ${
+                      className={`block h-8 w-8 overflow-hidden rounded-full bg-white p-[1.5px] transition-colors duration-150 ${
+                        profileMenuOpen
+                          ? "ring-offset-[#f2f2f2]"
+                          : "ring-offset-white group-hover/profile:ring-offset-[#f2f2f2]"
+                      } ${
                         isVerified
                           ? "ring-2 ring-[#0d9488] ring-offset-1"
                           : "ring-2 ring-amber-500 ring-offset-1"
@@ -438,7 +414,11 @@ const Sidebar = () => {
                     {isVerified ? (
                       <span
                         title="Email verified"
-                        className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-white shadow-xs"
+                        className={`absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full shadow-xs transition-colors duration-150 ${
+                          profileMenuOpen
+                            ? "bg-[#f2f2f2]"
+                            : "bg-white group-hover/profile:bg-[#f2f2f2]"
+                        }`}
                       >
                         <CheckTickCircleSolidIcon
                           className="h-3.5 w-3.5 text-[#0d9488]"
@@ -448,7 +428,11 @@ const Sidebar = () => {
                     ) : (
                       <span
                         title="Email not verified"
-                        className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full border-[1.5px] border-white bg-amber-500 shadow-xs"
+                        className={`absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full border-[1.5px] bg-amber-500 shadow-xs transition-colors duration-150 ${
+                          profileMenuOpen
+                            ? "border-[#f2f2f2]"
+                            : "border-white group-hover/profile:border-[#f2f2f2]"
+                        }`}
                       >
                         <span className="text-[8px] font-bold leading-none text-white">
                           !
@@ -458,20 +442,28 @@ const Sidebar = () => {
                   </span>
                 </span>
                 <span
-                  className={`min-w-0 flex-1 pr-3 transition-opacity duration-150 motion-reduce:transition-none ${
+                  className={`flex min-w-0 flex-1 items-center gap-2 overflow-hidden pr-2.5 transition-opacity duration-150 motion-reduce:transition-none ${
                     isCollapsed
                       ? "pointer-events-none opacity-0"
                       : "opacity-100 delay-75"
                   }`}
                 >
-                  <span className="block truncate whitespace-nowrap text-sm font-medium leading-tight text-[#171717]">
-                    {user?.fullName || user?.username || "Account"}
-                  </span>
-                  {user?.email && (
-                    <span className="block truncate whitespace-nowrap text-xs leading-tight text-[#8f8f8f]">
-                      {user.email}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate whitespace-nowrap text-sm font-medium leading-tight text-[#171717]">
+                      {user?.fullName || user?.username || "Account"}
                     </span>
-                  )}
+                    {user?.email && (
+                      <span className="block truncate whitespace-nowrap text-xs leading-tight text-[#8f8f8f]">
+                        {user.email}
+                      </span>
+                    )}
+                  </span>
+                  <ChevronDownIcon
+                    className={`h-4 w-4 shrink-0 text-[#8f8f8f] transition-[transform,color] duration-150 group-hover/profile:text-[#171717] motion-reduce:transition-none ${
+                      profileMenuOpen ? "rotate-0" : "rotate-180"
+                    }`}
+                    aria-hidden
+                  />
                 </span>
               </button>
             </div>
@@ -479,87 +471,22 @@ const Sidebar = () => {
         </aside>
       </div>
 
-      {/* Create Project Modal */}
-      {showCreate && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-[1px] p-4"
-          onClick={(e) => e.target === e.currentTarget && setShowCreate(false)}
-        >
-          <div className="w-full max-w-md bg-white border border-[#ebebeb] rounded-xl shadow-[0_8px_32px_rgba(0,0,0,0.10)] overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[#ebebeb]">
-              <h2 className="text-sm font-semibold text-[#171717]">
-                New Project
-              </h2>
-              <button
-                type="button"
-                onClick={() => setShowCreate(false)}
-                className="p-1 rounded-md text-[#8f8f8f] hover:bg-[#f2f2f2] hover:text-[#171717] transition-colors"
-                aria-label="Close create project dialog"
-              >
-                <MultipleCrossCancelIcon className="h-4 w-4" aria-hidden />
-              </button>
-            </div>
-            <form onSubmit={handleCreateProject} className="p-5 space-y-4">
-              {createError && (
-                <p className="text-xs text-[#ee0000]">{createError}</p>
-              )}
-              <div>
-                <label
-                  htmlFor="new-proj-name"
-                  className="block text-sm font-medium text-[#171717] mb-1.5"
-                >
-                  Project name
-                </label>
-                <input
-                  id="new-proj-name"
-                  type="text"
-                  required
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  placeholder="e.g. Backend API Redesign"
-                  className="w-full h-9 px-3 text-sm bg-white border border-[#ebebeb] rounded-md text-[#171717] placeholder:text-[#a1a1a1] focus:outline-none focus:border-[#171717] transition-colors"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="new-proj-desc"
-                  className="block text-sm font-medium text-[#171717] mb-1.5"
-                >
-                  Description{" "}
-                  <span className="text-[#8f8f8f] font-normal">(optional)</span>
-                </label>
-                <textarea
-                  id="new-proj-desc"
-                  rows={3}
-                  value={newDesc}
-                  onChange={(e) => setNewDesc(e.target.value)}
-                  placeholder="What is this project about?"
-                  className="w-full px-3 py-2 text-sm bg-white border border-[#ebebeb] rounded-md text-[#171717] placeholder:text-[#a1a1a1] focus:outline-none focus:border-[#171717] transition-colors resize-none"
-                />
-              </div>
-              <div className="flex gap-2 pt-1">
-                <button
-                  type="submit"
-                  disabled={creating || !newName.trim()}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 text-sm font-medium rounded-md bg-[#171717] text-white hover:bg-[#4d4d4d] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  {creating && (
-                    <RefreshIcon className="h-3.5 w-3.5 animate-spin" aria-hidden />
-                  )}
-                  Create Project
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowCreate(false)}
-                  className="inline-flex items-center h-8 px-3 text-sm font-medium rounded-md bg-white text-[#171717] border border-[#ebebeb] hover:bg-[#fafafa] transition-colors"
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <CreateProjectModal
+        isOpen={showCreate}
+        onClose={() => setShowCreate(false)}
+        onCreated={loadProjects}
+      />
+
+      <ConfirmDialog
+        isOpen={showLogoutConfirm}
+        title="Sign out"
+        message="Are you sure you want to sign out of your account?"
+        confirmLabel="Sign Out"
+        loadingLabel="Signing out..."
+        loading={signingOut}
+        onConfirm={handleLogout}
+        onCancel={() => setShowLogoutConfirm(false)}
+      />
     </>
   );
 };

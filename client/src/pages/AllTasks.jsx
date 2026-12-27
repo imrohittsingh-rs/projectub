@@ -1,16 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   AlertCircleIcon,
-  ArrowRightIcon,
-  ChevronDownIcon,
   MultipleCrossCancelIcon,
   SearchIcon,
 } from "../components/icons";
+import ReturnRightArrow from "../components/ReturnRightArrow";
 import Sidebar from "../components/Sidebar";
 import Loader from "../components/Loadingspinner";
+import Dropdown from "../components/Dropdown";
 import { getProjects } from "../services/projectService";
 import { getTasks } from "../services/taskService";
+import { getUserInitials, getUserName } from "../utils/user";
 
 const STATUS_CONFIG = {
   todo: {
@@ -29,9 +30,9 @@ const STATUS_CONFIG = {
 
 const STATUS_FILTER_OPTIONS = [
   { value: "all", label: "All status" },
-  { value: "todo", label: "Todo" },
-  { value: "in_progress", label: "In progress" },
-  { value: "done", label: "Done" },
+  { value: "todo", label: "Todo", dotClass: "bg-gray-500" },
+  { value: "in_progress", label: "In progress", dotClass: "bg-orange-500" },
+  { value: "done", label: "Done", dotClass: "bg-green-500" },
 ];
 
 const StatusBadge = ({ status }) => {
@@ -46,39 +47,12 @@ const StatusBadge = ({ status }) => {
   );
 };
 
-const getUserName = (user) =>
-  user?.fullName || user?.username || "Unknown user";
-
-const getUserInitials = (user) =>
-  getUserName(user)
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-
 const AllTasks = () => {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [isStatusMenuOpen, setIsStatusMenuOpen] = useState(false);
-  const statusMenuRef = useRef(null);
-
-  useEffect(() => {
-    const handleOutsideClick = (event) => {
-      if (
-        isStatusMenuOpen &&
-        !statusMenuRef.current?.contains(event.target)
-      ) {
-        setIsStatusMenuOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
-  }, [isStatusMenuOpen]);
 
   useEffect(() => {
     let current = true;
@@ -146,10 +120,6 @@ const AllTasks = () => {
       );
   }, [tasks, search, statusFilter]);
 
-  const selectedStatus = STATUS_FILTER_OPTIONS.find(
-    (option) => option.value === statusFilter,
-  );
-
   return (
     <div className="flex min-h-screen flex-col bg-[#fafafa] md:flex-row">
       <Sidebar />
@@ -200,55 +170,16 @@ const AllTasks = () => {
             <label className="sr-only" htmlFor="task-status-filter">
               Filter by status
             </label>
-            <div ref={statusMenuRef} className="relative">
-              <button
-                id="task-status-filter"
-                type="button"
-                aria-haspopup="listbox"
-                aria-expanded={isStatusMenuOpen}
-                onClick={() => setIsStatusMenuOpen((isOpen) => !isOpen)}
-                className="flex h-10 min-w-36 items-center justify-between gap-3 rounded-xl border border-[#ebebeb] bg-white px-3 text-sm text-[#171717] transition-colors hover:border-[#d9d9d9] focus:border-[#171717] focus:outline-none"
-              >
-                <span className="flex items-center gap-2">
-                  {statusFilter !== "all" && <StatusBadge status={statusFilter} />}
-                  {selectedStatus?.label}
-                </span>
-                <ChevronDownIcon
-                  className={`h-4 w-4 transition-transform ${
-                    isStatusMenuOpen ? "rotate-180" : ""
-                  }`}
-                  aria-hidden="true"
-                />
-              </button>
-              {isStatusMenuOpen && (
-                <div
-                  role="listbox"
-                  aria-label="Filter by status"
-                  className="absolute right-0 z-10 mt-2 min-w-full overflow-hidden rounded-xl border border-[#ebebeb] bg-white p-1 shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
-                >
-                  {STATUS_FILTER_OPTIONS.map((option) => (
-                    <button
-                      key={option.value}
-                      type="button"
-                      role="option"
-                      aria-selected={statusFilter === option.value}
-                      onClick={() => {
-                        setStatusFilter(option.value);
-                        setIsStatusMenuOpen(false);
-                      }}
-                      className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-[#171717] hover:bg-[#fafafa]"
-                    >
-                      {option.value === "all" ? (
-                        <span className="h-2 w-2 shrink-0 rounded-full bg-transparent" />
-                      ) : (
-                        <StatusBadge status={option.value} />
-                      )}
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            <Dropdown
+              id="task-status-filter"
+              value={statusFilter}
+              onChange={setStatusFilter}
+              options={STATUS_FILTER_OPTIONS}
+              ariaLabel="Filter by status"
+              align="right"
+              className="min-w-36"
+              buttonClassName="h-10 rounded-xl border border-[#ebebeb] bg-white px-3 text-sm text-[#171717] hover:border-[#d9d9d9]"
+            />
           </div>
 
           <section
@@ -286,10 +217,7 @@ const AllTasks = () => {
                         {task.title}
                       </p>
                       <p className="mt-1 flex min-w-0 items-center gap-1 truncate text-xs text-[#8f8f8f]">
-                        <ArrowRightIcon
-                          className="h-3.5 w-3.5 shrink-0"
-                          aria-hidden="true"
-                        />
+                        <ReturnRightArrow className="h-3.5 w-3.5 shrink-0" />
                         <span className="truncate">
                           {task.projectName}
                           {task.assignedTo

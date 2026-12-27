@@ -1,6 +1,8 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 
+import { useAuth } from '../context/AuthContext';
+import Loadingspinner from '../components/Loadingspinner';
 import Login from '../pages/Login';
 import Signup from '../pages/Signup';
 import Home from '../pages/Home';
@@ -14,11 +16,20 @@ import ResetPassword from '../pages/ResetPassword';
 import AllTasks from '../pages/AllTasks';
 import Contact from '../pages/Contact';
 
+const LandingRoute = () => {
+  const { user, loading } = useAuth();
+
+  if (loading) return <Loadingspinner />;
+  if (user) return <Navigate to="/dashboard" replace />;
+
+  return <Home />;
+};
+
 const AppRoutes = () => {
   return (
     <Routes>
       {/* Public routes */}
-      <Route path="/" element={<Home />} />
+      <Route path="/" element={<LandingRoute />} />
       <Route path="/features" element={<Features />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/login" element={<Login />} />

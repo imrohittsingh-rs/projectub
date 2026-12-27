@@ -1,18 +1,25 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowRightIcon,
   CheckTickCircleBrokenIcon,
   CheckTickCircleSolidIcon,
   ClipboardCheckIcon,
   FolderIcon,
+  PlusIcon,
 } from "../components/icons";
 import { Link, useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import Loader from "../components/Loadingspinner";
+import CreateProjectModal from "../components/CreateProjectModal";
+import ReturnRightArrow from "../components/ReturnRightArrow";
 import { AvatarCircles } from "../components/AvatarCircles";
 import { useAuth } from "../context/AuthContext";
 import { getProjectMembers, getProjects } from "../services/projectService";
 import { getTasks } from "../services/taskService";
+import {
+  formatRoleLabel,
+  getUserInitials,
+  getUserName,
+} from "../utils/user";
 
 const EMPTY_LIST = [];
 
@@ -53,9 +60,13 @@ const getResponseList = (response) =>
 const getProjectList = (entries) =>
   entries.map((entry) => entry?.project).filter((project) => project?._id);
 
-const roleLabel = (role) =>
-  role?.replace("_", " ").replace(/\b\w/g, (char) => char.toUpperCase()) ||
-  "Member";
+const getGreeting = () => {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) return "Good morning";
+  if (hour >= 12 && hour < 17) return "Good afternoon";
+  if (hour >= 17 && hour < 21) return "Good evening";
+  return "Good night";
+};
 
 const Dashboard = () => {
   const { user, loading } = useAuth();
@@ -66,6 +77,15 @@ const Dashboard = () => {
   const [projectsError, setProjectsError] = useState("");
   const [tasksError, setTasksError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [showCreateProject, setShowCreateProject] = useState(false);
+  const [greeting, setGreeting] = useState(getGreeting);
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      setGreeting(getGreeting());
+    }, 60_000);
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   useEffect(() => {
     if (loading) {
@@ -209,12 +229,20 @@ const Dashboard = () => {
           <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h1 className="mt-2 text-3xl font-semibold tracking-[-0.06em]">
-                Welcome back, {user?.fullName || user?.username || "there"}
+                {greeting}, {user?.fullName || user?.username || "there"}
               </h1>
               <p className="mt-2 text-sm text-[#4d4d4d]">
                 Keep your projects moving and your team aligned.
               </p>
             </div>
+            <button
+              type="button"
+              onClick={() => setShowCreateProject(true)}
+              className="inline-flex h-10 w-fit cursor-pointer items-center justify-center gap-2 rounded-md bg-[#171717] px-4 text-sm font-medium text-white transition-colors hover:bg-[#4d4d4d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0070f3]"
+            >
+              <PlusIcon className="h-4 w-4" aria-hidden />
+              New Project
+            </button>
           </header>
 
           {projectsError && (
@@ -280,12 +308,26 @@ const Dashboard = () => {
                 <EmptyState
                   title="No projects yet"
                   message="Create a project to start organizing your work."
+                  action={
+                    <button
+                      type="button"
+                      onClick={() => setShowCreateProject(true)}
+                      className="mt-4 inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-md bg-[#171717] px-3.5 text-sm font-medium text-white transition-colors hover:bg-[#4d4d4d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0070f3]"
+                    >
+                      <PlusIcon className="h-4 w-4" aria-hidden />
+                      Create Project
+                    </button>
+                  }
                 />
               )}
             </section>
           </div>
         </div>
       </main>
+      <CreateProjectModal
+        isOpen={showCreateProject}
+        onClose={() => setShowCreateProject(false)}
+      />
     </div>
   );
 };
@@ -348,9 +390,8 @@ const TaskItem = ({ task }) => (
         <span className="truncate">{task.title}</span>
       </p>
       <p className="mt-0.5 flex min-w-0 items-center gap-1 truncate text-xs text-[#8f8f8f]">
-        <ArrowRightIcon
+        <ReturnRightArrow
           className="h-3.5 w-3.5 shrink-0 text-[#4d4d4d]"
-          aria-hidden="true"
         />
         <Link
           to={`/projects/${task.projectId}`}
@@ -385,27 +426,17 @@ const ProjectItem = ({ project, role, members }) => {
         <p className="truncate text-sm font-medium">{project.name}</p>
       </div>
       <span className="rounded-full bg-[#f2f2f2] px-2.5 py-1 text-[11px] font-medium text-[#4d4d4d]">
-        {roleLabel(role)}
+        {formatRoleLabel(role)}
       </span>
     </Link>
   );
 };
 
-const getUserName = (user) =>
-  user?.fullName || user?.username || "Unknown user";
-
-const getUserInitials = (user) =>
-  getUserName(user)
-    .split(/\s+/)
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-
-const EmptyState = ({ title, message }) => (
+const EmptyState = ({ title, message, action }) => (
   <div className="px-4 py-10 text-center">
     <p className="text-sm font-medium">{title}</p>
     <p className="mt-1 text-xs text-[#8f8f8f]">{message}</p>
+    {action}
   </div>
 );
 

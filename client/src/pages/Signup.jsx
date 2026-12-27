@@ -14,9 +14,11 @@ import {
 } from "../components/icons";
 import { useAuth } from "../context/AuthContext.jsx";
 import toast from "../utils/toast.js";
-
-const USERNAME_REGEX = /^[a-z0-9_]{3,20}$/;
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import {
+  EMAIL_REGEX,
+  USERNAME_REGEX,
+  getPasswordChecks,
+} from "../utils/validation";
 
 export default function Signup() {
   const { register } = useAuth();
@@ -64,13 +66,7 @@ export default function Signup() {
   };
 
   // Password requirement criteria
-  const checks = {
-    length: formData.password.length >= 8,
-    uppercase: /[A-Z]/.test(formData.password),
-    lowercase: /[a-z]/.test(formData.password),
-    number: /[0-9]/.test(formData.password),
-    special: /[^A-Za-z0-9]/.test(formData.password)
-  };
+  const checks = getPasswordChecks(formData.password);
 
   const isPasswordValid = Object.values(checks).every(Boolean);
 

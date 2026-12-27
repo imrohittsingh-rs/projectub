@@ -8,6 +8,7 @@ import {
 } from "../components/icons";
 import { useAuth } from "../context/AuthContext";
 import toast from "../utils/toast.js";
+import { getPasswordChecks } from "../utils/validation";
 
 const ResetPassword = () => {
   const { resetToken } = useParams();
@@ -23,13 +24,7 @@ const ResetPassword = () => {
   const [success, setSuccess] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const checks = {
-    length: password.length >= 8 && password.length <= 100,
-    uppercase: /[A-Z]/.test(password),
-    lowercase: /[a-z]/.test(password),
-    number: /[0-9]/.test(password),
-    special: /[^A-Za-z0-9]/.test(password),
-  };
+  const checks = getPasswordChecks(password, 100);
   const isPasswordValid = Object.values(checks).every(Boolean);
   const errors = {
     password:

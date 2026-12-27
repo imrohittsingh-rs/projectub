@@ -12,6 +12,7 @@ import {
   deleteNote,
 } from "../../services/noteService";
 import Loader from "../Loadingspinner";
+import ConfirmDialog from "../ConfirmDialog";
 import { ActionBtn, Textarea } from "./shared";
 import toast from "../../utils/toast.js";
 
@@ -22,6 +23,8 @@ const NotesTab = ({ projectId, userRole }) => {
   const [editingNote, setEditingNote] = useState(null); // null | { _id, content } | 'new'
   const [draft, setDraft] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [noteToDelete, setNoteToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const isAdmin = userRole === "admin";
 
@@ -75,14 +78,18 @@ const NotesTab = ({ projectId, userRole }) => {
     }
   };
 
-  const handleDelete = async (noteId) => {
-    if (!window.confirm("Delete this note?")) return;
+  const handleConfirmDelete = async () => {
+    if (!noteToDelete) return;
+    setDeleting(true);
     try {
-      await deleteNote(projectId, noteId);
-      setNotes((prev) => prev.filter((n) => n._id !== noteId));
+      await deleteNote(projectId, noteToDelete._id);
+      setNotes((prev) => prev.filter((n) => n._id !== noteToDelete._id));
+      setNoteToDelete(null);
       toast.success("Note deleted");
     } catch {
       toast.error("Failed to delete note");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -183,7 +190,7 @@ const NotesTab = ({ projectId, userRole }) => {
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDelete(note._id)}
+                      onClick={() => setNoteToDelete(note)}
                       aria-label="Delete note"
                       title="Delete note"
                       className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#ffdada] text-[#ff2d3d] transition-colors hover:bg-[#fff5f5] hover:border-[#ffb8b8] cursor-pointer"
@@ -197,6 +204,17 @@ const NotesTab = ({ projectId, userRole }) => {
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(noteToDelete)}
+        title="Delete note"
+        message="Are you sure you want to delete this note? This action cannot be undone."
+        confirmLabel="Delete"
+        loadingLabel="Deleting..."
+        loading={deleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setNoteToDelete(null)}
+      />
     </div>
   );
 };

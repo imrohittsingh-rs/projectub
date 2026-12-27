@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { DeleteDustbin01Icon, Settings01Icon } from '../icons'
 import { deleteProject, updateProject } from '../../services/projectService'
+import ConfirmDialog from '../ConfirmDialog'
 import { ActionBtn, Input, Textarea } from './shared'
 import toast from '../../utils/toast.js'
 
@@ -9,6 +10,7 @@ const SettingsTab = ({ project, userRole, onProjectDeleted, onProjectUpdated }) 
   const [description, setDescription] = useState(project?.description || '')
   const [saving, setSaving] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
 
   const isAdmin = userRole === 'admin'
 
@@ -27,11 +29,11 @@ const SettingsTab = ({ project, userRole, onProjectDeleted, onProjectUpdated }) 
     }
   }
 
-  const handleDelete = async () => {
-    if (!window.confirm(`Delete project "${project.name}"? This cannot be undone.`)) return
+  const handleConfirmDelete = async () => {
     setDeleting(true)
     try {
       await deleteProject(project._id)
+      setShowDeleteConfirm(false)
       toast.success('Project deleted')
       onProjectDeleted()
     } catch {
@@ -82,11 +84,22 @@ const SettingsTab = ({ project, userRole, onProjectDeleted, onProjectUpdated }) 
         <p className="mb-4 text-xs text-[#4d4d4d]">
           Deleting a project is permanent and cannot be undone. All tasks, subtasks, and notes will be removed.
         </p>
-        <ActionBtn variant="danger" loading={deleting} onClick={handleDelete}>
+        <ActionBtn variant="danger" loading={deleting} onClick={() => setShowDeleteConfirm(true)}>
           <DeleteDustbin01Icon className="h-3.5 w-3.5" aria-hidden />
           Delete Project
         </ActionBtn>
       </div>
+
+      <ConfirmDialog
+        isOpen={showDeleteConfirm}
+        title="Delete project"
+        message={`Are you sure you want to delete "${project.name}"? All tasks, subtasks, and notes will be permanently removed.`}
+        confirmLabel="Delete Project"
+        loadingLabel="Deleting..."
+        loading={deleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setShowDeleteConfirm(false)}
+      />
     </div>
   )
 }

@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { EnvelopeIcon, KeyLeftIcon, RefreshIcon } from "./icons";
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { EMAIL_REGEX } from "../utils/validation";
 const DECORATION_POINTS = [
   [13, 15],
   [34, 19],
@@ -25,13 +24,12 @@ const DECORATION_POINTS = [
 ];
 
 function useCooldown(cooldownUntil) {
-  const [remainingSeconds, setRemainingSeconds] = useState(0);
+  const [remainingSeconds, setRemainingSeconds] = useState(() =>
+    cooldownUntil ? Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000)) : 0,
+  );
 
   useEffect(() => {
-    if (!cooldownUntil) {
-      setRemainingSeconds(0);
-      return undefined;
-    }
+    if (!cooldownUntil) return undefined;
 
     const updateRemaining = () => {
       setRemainingSeconds(
@@ -39,12 +37,15 @@ function useCooldown(cooldownUntil) {
       );
     };
 
-    updateRemaining();
+    const timeoutId = window.setTimeout(updateRemaining, 0);
     const intervalId = window.setInterval(updateRemaining, 1000);
-    return () => window.clearInterval(intervalId);
+    return () => {
+      window.clearTimeout(timeoutId);
+      window.clearInterval(intervalId);
+    };
   }, [cooldownUntil]);
 
-  return remainingSeconds;
+  return cooldownUntil ? remainingSeconds : 0;
 }
 
 function DecorativeBackground() {

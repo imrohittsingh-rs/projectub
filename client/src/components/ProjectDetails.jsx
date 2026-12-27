@@ -137,7 +137,12 @@ const ProjectDetails = () => {
           <TasksTab projectId={projectId} members={members} userRole={userRole} />
         )}
         {activeTab === 'Members' && (
-          <MembersTab projectId={projectId} userRole={userRole} currentUserId={user?._id} />
+          <MembersTab
+            projectId={projectId}
+            userRole={userRole}
+            currentUserId={user?._id}
+            projectCreatedBy={project.createdBy?._id || project.createdBy}
+          />
         )}
         {activeTab === 'Notes' && (
           <NotesTab projectId={projectId} userRole={userRole} />

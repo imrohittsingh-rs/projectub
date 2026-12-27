@@ -232,6 +232,16 @@ const getProjectMembers = asyncHandler(async (req, res) => {
     );
 });
 
+const assertNotProjectCreator = async (projectId, userId, message) => {
+  const project = await Project.findById(projectId).select("createdBy");
+  if (!project) {
+    throw new ApiError(404, "Project not found");
+  }
+  if (project.createdBy?.toString() === userId) {
+    throw new ApiError(403, message);
+  }
+};
+
 const updateMemberRole = asyncHandler(async (req, res) => {
   const { projectId, userId } = req.params;
   const { newRole } = req.body;
@@ -243,6 +253,12 @@ const updateMemberRole = asyncHandler(async (req, res) => {
   if (req.user._id.toString() === userId) {
     throw new ApiError(403, "You cannot change your own project role");
   }
+
+  await assertNotProjectCreator(
+    projectId,
+    userId,
+    "The project creator's role cannot be changed",
+  );
 
   const projectMember = await ProjectMember.findOneAndUpdate(
     {
@@ -270,6 +286,16 @@ const updateMemberRole = asyncHandler(async (req, res) => {
 
 const deleteMember = asyncHandler(async (req, res) => {
   const { projectId, userId } = req.params;
+
+  if (req.user._id.toString() === userId) {
+    throw new ApiError(403, "You cannot remove yourself from the project");
+  }
+
+  await assertNotProjectCreator(
+    projectId,
+    userId,
+    "The project creator cannot be removed from the project",
+  );
 
   const projectMember = await ProjectMember.findOneAndDelete(
     {

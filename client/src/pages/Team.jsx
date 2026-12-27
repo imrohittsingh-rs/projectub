@@ -10,6 +10,7 @@ import {
   UserCircleIcon,
 } from '../components/icons'
 import Sidebar from '../components/Sidebar'
+import Dropdown from '../components/Dropdown'
 import {
   addMemberToProject,
   getProjectMembers,
@@ -18,10 +19,7 @@ import {
 import { getTasks } from '../services/taskService'
 import LoadingSpinner from '../components/Loadingspinner'
 import toast from '../utils/toast.js'
-
-const roleLabel = (role) =>
-  role?.replace('_', ' ').replace(/\b\w/g, (char) => char.toUpperCase()) ||
-  'Member'
+import { ROLE_OPTIONS, formatRoleLabel, getAvatarUrl } from '../utils/user'
 
 const Team = () => {
   const [projects, setProjects] = useState([])
@@ -128,7 +126,7 @@ const Team = () => {
     if (!query) return members
     return members.filter((member) => {
       const roles = member.memberships
-        .map(({ role }) => roleLabel(role))
+        .map(({ role }) => formatRoleLabel(role))
         .join(' ')
       return `${member.fullName || ''} ${member.username || ''} ${member.email || ''} ${roles}`
         .toLowerCase()
@@ -268,9 +266,7 @@ const Team = () => {
                   const roles = [
                     ...new Set(member.memberships.map(({ role }) => role)),
                   ]
-                  const avatarUrl =
-                    member.avatar?.url ||
-                    (typeof member.avatar === 'string' ? member.avatar : '')
+                  const avatarUrl = getAvatarUrl(member)
                   return (
                     <div
                       key={member._id}
@@ -305,7 +301,7 @@ const Team = () => {
                             key={role}
                             className="rounded-full bg-[#f2f2f2] px-2.5 py-1 text-[11px] font-medium capitalize text-[#4d4d4d]"
                           >
-                            {roleLabel(role)}
+                            {formatRoleLabel(role)}
                           </span>
                         ))}
                       </div>
@@ -335,9 +331,9 @@ const Team = () => {
             role="dialog"
             aria-modal="true"
             aria-labelledby="invite-title"
-            className="w-full max-w-md overflow-hidden rounded-[12px] border border-[#ebebeb] bg-white shadow-[0_8px_32px_rgba(0,0,0,0.10)]"
+            className="w-full max-w-md rounded-[12px] border border-[#ebebeb] bg-white shadow-[0_8px_32px_rgba(0,0,0,0.10)]"
           >
-            <div className="flex items-center justify-between border-b border-[#ebebeb] px-5 py-4">
+            <div className="flex items-center justify-between rounded-t-[12px] border-b border-[#ebebeb] px-5 py-4">
               <h2 id="invite-title" className="text-sm font-semibold">
                 Invite a team member
               </h2>
@@ -363,21 +359,20 @@ const Team = () => {
                 >
                   Project
                 </label>
-                <select
+                <Dropdown
                   id="invite-project"
                   value={inviteProjectId}
-                  onChange={(event) => {
-                    setInviteProjectId(event.target.value)
+                  onChange={(projectId) => {
+                    setInviteProjectId(projectId)
                     setInviteRole('member')
                   }}
-                  className="h-10 w-full rounded-[6px] border border-[#ebebeb] bg-white px-3 text-sm focus:border-[#0070f3] focus:outline-none focus:ring-2 focus:ring-[#d3e5ff]"
-                >
-                  {inviteProjects.map((project) => (
-                    <option key={project._id} value={project._id}>
-                      {project.name}
-                    </option>
-                  ))}
-                </select>
+                  options={inviteProjects.map((project) => ({
+                    value: project._id,
+                    label: project.name,
+                  }))}
+                  ariaLabel="Project"
+                  buttonClassName="h-10 rounded-[6px] border border-[#ebebeb] bg-white px-3 text-sm text-[#171717] hover:border-[#d9d9d9]"
+                />
               </div>
               <div>
                 <label
@@ -405,16 +400,14 @@ const Team = () => {
                   >
                     Role
                   </label>
-                  <select
+                  <Dropdown
                     id="invite-role"
                     value={inviteRole}
-                    onChange={(event) => setInviteRole(event.target.value)}
-                    className="h-10 w-full rounded-[6px] border border-[#ebebeb] bg-white px-3 text-sm focus:border-[#0070f3] focus:outline-none focus:ring-2 focus:ring-[#d3e5ff]"
-                  >
-                    <option value="member">Member</option>
-                    <option value="project_admin">Project Admin</option>
-                    <option value="admin">Admin</option>
-                  </select>
+                    onChange={setInviteRole}
+                    options={ROLE_OPTIONS}
+                    ariaLabel="Role"
+                    buttonClassName="h-10 rounded-[6px] border border-[#ebebeb] bg-white px-3 text-sm text-[#171717] hover:border-[#d9d9d9]"
+                  />
                 </div>
               )}
               {selectedProject?.role === 'project_admin' && (

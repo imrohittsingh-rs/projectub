@@ -10,6 +10,7 @@ import {
   UserIcon,
 } from "./icons";
 import { useAuth } from "../context/AuthContext";
+import { getAvatarUrl, getUserInitials } from "../utils/user";
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -19,8 +20,7 @@ const Navbar = () => {
   const navigate = useNavigate();
 
   const isVerified = Boolean(user?.isEmailVerified);
-  const avatarUrl =
-    user?.avatar?.url || (typeof user?.avatar === "string" ? user.avatar : "");
+  const avatarUrl = getAvatarUrl(user);
 
   // Close dropdown on click outside
   useEffect(() => {
@@ -50,21 +50,7 @@ const Navbar = () => {
     { name: "Contact", to: "/contact" },
   ];
 
-  // Helper to extract initials
-  const getInitials = () => {
-    if (!user) return "U";
-    if (user.fullName) {
-      const parts = user.fullName.trim().split(" ");
-      if (parts.length > 1) {
-        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-      }
-      return user.fullName.slice(0, 2).toUpperCase();
-    }
-    if (user.username) {
-      return user.username.slice(0, 2).toUpperCase();
-    }
-    return "U";
-  };
+  const getInitials = () => getUserInitials(user);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-black/6 bg-white/70 backdrop-blur-md transition-colors shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
