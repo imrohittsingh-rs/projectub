@@ -3,7 +3,6 @@ import app from "./app.js";
 import connectToDB from "./db/index.js";
 import dns from "node:dns";
 
-// console.log(await dns.getServers());
 dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
 dotenv.config({ path: "./.env" });

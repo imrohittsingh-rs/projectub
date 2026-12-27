@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion as Motion } from "motion/react";
 import { ChevronDownIcon } from "./icons";
+import { DROPDOWN_MOTION } from "../utils/motion";
 
 const Dropdown = ({
   id,
@@ -100,43 +102,46 @@ const Dropdown = ({
         )}
       </button>
 
-      {isOpen && (
-        <div
-          role="listbox"
-          aria-label={ariaLabel || placeholder}
-          className={`absolute top-full z-30 mt-2 max-h-60 min-w-full overflow-y-auto rounded-xl border border-[#ebebeb] bg-white p-1 shadow-[0_8px_24px_rgba(0,0,0,0.08)] ${
-            align === "right" ? "right-0" : "left-0"
-          } ${menuClassName}`}
-        >
-          {options.map((option) => {
-            const isSelected = option.value === value;
-            return (
-              <button
-                key={String(option.value)}
-                type="button"
-                role="option"
-                aria-selected={isSelected}
-                onClick={() => handleSelect(option.value)}
-                className={`flex w-full cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-2 text-left text-sm transition-colors hover:bg-[#f2f2f2] ${
-                  isSelected
-                    ? "bg-[#fafafa] font-medium text-[#171717]"
-                    : "text-[#171717]"
-                }`}
-              >
-                {hasDots && (
-                  <span
-                    aria-hidden="true"
-                    className={`h-2 w-2 shrink-0 rounded-full ${
-                      option.dotClass || "bg-transparent"
-                    }`}
-                  />
-                )}
-                <span className="truncate">{option.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      )}
+      <AnimatePresence>
+        {isOpen && (
+          <Motion.div
+            {...DROPDOWN_MOTION}
+            role="listbox"
+            aria-label={ariaLabel || placeholder}
+            className={`absolute top-full z-30 mt-2 max-h-60 min-w-full overflow-y-auto rounded-xl border border-[#ebebeb] bg-white p-1 shadow-[0_8px_24px_rgba(0,0,0,0.08)] ${
+              align === "right" ? "right-0" : "left-0"
+            } ${menuClassName}`}
+          >
+            {options.map((option) => {
+              const isSelected = option.value === value;
+              return (
+                <button
+                  key={String(option.value)}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  onClick={() => handleSelect(option.value)}
+                  className={`flex w-full cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-2 text-left text-sm transition-colors hover:bg-[#f2f2f2] ${
+                    isSelected
+                      ? "bg-[#fafafa] font-medium text-[#171717]"
+                      : "text-[#171717]"
+                  }`}
+                >
+                  {hasDots && (
+                    <span
+                      aria-hidden="true"
+                      className={`h-2 w-2 shrink-0 rounded-full ${
+                        option.dotClass || "bg-transparent"
+                      }`}
+                    />
+                  )}
+                  <span className="truncate">{option.label}</span>
+                </button>
+              );
+            })}
+          </Motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

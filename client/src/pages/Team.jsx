@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { AnimatePresence, motion as Motion } from 'motion/react'
 import {
   AlertCircleIcon,
   CheckTickSquareIcon,
@@ -9,6 +10,7 @@ import {
   SearchIcon,
   UserCircleIcon,
 } from '../components/icons'
+import { MODAL_BACKDROP_MOTION, MODAL_PANEL_MOTION } from '../utils/motion'
 import Sidebar from '../components/Sidebar'
 import Dropdown from '../components/Dropdown'
 import {
@@ -320,32 +322,35 @@ const Team = () => {
         </div>
       </main>
 
-      {showInvite && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 p-4"
-          onClick={(event) =>
-            event.target === event.currentTarget && setShowInvite(false)
-          }
-        >
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="invite-title"
-            className="w-full max-w-md rounded-[12px] border border-[#ebebeb] bg-white shadow-[0_8px_32px_rgba(0,0,0,0.10)]"
+      <AnimatePresence>
+        {showInvite && (
+          <Motion.div
+            {...MODAL_BACKDROP_MOTION}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 p-4"
+            onClick={(event) =>
+              event.target === event.currentTarget && setShowInvite(false)
+            }
           >
-            <div className="flex items-center justify-between rounded-t-[12px] border-b border-[#ebebeb] px-5 py-4">
-              <h2 id="invite-title" className="text-sm font-semibold">
-                Invite a team member
-              </h2>
-              <button
-                type="button"
-                aria-label="Close invite dialog"
-                onClick={() => setShowInvite(false)}
-                className="rounded-[6px] p-1 text-[#8f8f8f] hover:bg-[#f2f2f2] hover:text-[#171717]"
-              >
-                <FiX className="h-4 w-4" />
-              </button>
-            </div>
+            <Motion.section
+              {...MODAL_PANEL_MOTION}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="invite-title"
+              className="w-full max-w-md rounded-[12px] border border-[#ebebeb] bg-white shadow-[0_8px_32px_rgba(0,0,0,0.10)]"
+            >
+              <div className="flex items-center justify-between rounded-t-[12px] border-b border-[#ebebeb] px-5 py-4">
+                <h2 id="invite-title" className="text-sm font-semibold">
+                  Invite a team member
+                </h2>
+                <button
+                  type="button"
+                  aria-label="Close invite dialog"
+                  onClick={() => setShowInvite(false)}
+                  className="rounded-[6px] p-1 text-[#8f8f8f] hover:bg-[#f2f2f2] hover:text-[#171717]"
+                >
+                  <MultipleCrossCancelIcon className="h-4 w-4" aria-hidden />
+                </button>
+              </div>
             <form onSubmit={handleInvite} className="space-y-4 p-5">
               {inviteError && (
                 <p role="alert" className="text-sm text-[#c50000]">
@@ -424,9 +429,10 @@ const Team = () => {
                 Invite
               </button>
             </form>
-          </section>
-        </div>
-      )}
+          </Motion.section>
+        </Motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

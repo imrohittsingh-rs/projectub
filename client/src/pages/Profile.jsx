@@ -4,7 +4,6 @@ import {
   ArrowRightIcon,
   CameraIcon,
   CheckTickCircleIcon,
-  CheckTickCircleSolidIcon,
   EnvelopeIcon,
   EyeOffIcon,
   EyeOnIcon,
@@ -13,6 +12,7 @@ import {
   UserIcon,
 } from "../components/icons";
 import Sidebar from "../components/Sidebar";
+import PasswordChecklist from "../components/PasswordChecklist";
 import { useAuth } from "../context/AuthContext";
 import toast from "../utils/toast.js";
 import { getAvatarUrl, getUserInitials } from "../utils/user";
@@ -361,45 +361,10 @@ const Profile = () => {
               onToggle={() => setShowNew((v) => !v)}
             />
             {passwords.newPassword && (
-              <div className="-mt-2.5 rounded-[6px] border border-[#ebebeb] bg-[#fafafa] p-2.5 text-xs text-[#4d4d4d]">
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-1.5">
-                    <CheckTickCircleSolidIcon
-                      aria-hidden="true"
-                      className={`h-3.5 w-3.5 shrink-0 transition-colors ${passwordChecks.length ? "text-emerald-500" : "text-gray-300"}`}
-                    />
-                    <span>8 characters</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <CheckTickCircleSolidIcon
-                      aria-hidden="true"
-                      className={`h-3.5 w-3.5 shrink-0 transition-colors ${passwordChecks.uppercase ? "text-emerald-500" : "text-gray-300"}`}
-                    />
-                    <span>Uppercase letter</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <CheckTickCircleSolidIcon
-                      aria-hidden="true"
-                      className={`h-3.5 w-3.5 shrink-0 transition-colors ${passwordChecks.lowercase ? "text-emerald-500" : "text-gray-300"}`}
-                    />
-                    <span>Lowercase letter</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <CheckTickCircleSolidIcon
-                      aria-hidden="true"
-                      className={`h-3.5 w-3.5 shrink-0 transition-colors ${passwordChecks.number ? "text-emerald-500" : "text-gray-300"}`}
-                    />
-                    <span>Number</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <CheckTickCircleSolidIcon
-                      aria-hidden="true"
-                      className={`h-3.5 w-3.5 shrink-0 transition-colors ${passwordChecks.special ? "text-emerald-500" : "text-gray-300"}`}
-                    />
-                    <span>Special character</span>
-                  </div>
-                </div>
-              </div>
+              <PasswordChecklist
+                checks={passwordChecks}
+                className="-mt-2.5 space-y-1.5 rounded-[6px] border border-[#ebebeb] bg-[#fafafa] p-2.5 text-xs text-[#4d4d4d]"
+              />
             )}
             <PasswordInput
               id="confirm-password"

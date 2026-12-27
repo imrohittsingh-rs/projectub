@@ -9,10 +9,3 @@ export const ROLE_CONFIG = {
   project_admin: { label: 'Project Admin', badge: 'bg-[#dbeeff] text-[#1554a6]' },
   member: { label: 'Member', badge: 'bg-[#f2f2f2] text-[#4d4d4d]' },
 }
-
-export const initials = (name = '') => {
-  const parts = name.trim().split(' ')
-  return parts.length > 1
-    ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
-    : name.slice(0, 2).toUpperCase()
-}

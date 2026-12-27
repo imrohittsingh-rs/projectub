@@ -2,10 +2,10 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   AlertCircleIcon,
-  CheckTickCircleSolidIcon,
   LockCloseIcon,
   RefreshIcon,
 } from "../components/icons";
+import PasswordChecklist from "../components/PasswordChecklist";
 import { useAuth } from "../context/AuthContext";
 import toast from "../utils/toast.js";
 import { getPasswordChecks } from "../utils/validation";
@@ -160,28 +160,11 @@ const ResetPassword = () => {
                     {errors.password}
                   </p>
                 ) : null}
-                <div
+                <PasswordChecklist
                   id="password-requirements"
-                  className="mt-2.5 space-y-1.5 rounded-md border border-[#ebebeb] bg-[#fafafa] p-2.5 text-xs text-[#4d4d4d]"
-                >
-                  {[
-                    ["length", "8-100 characters"],
-                    ["uppercase", "Uppercase letter"],
-                    ["lowercase", "Lowercase letter"],
-                    ["number", "Number"],
-                    ["special", "Special character"],
-                  ].map(([key, label]) => (
-                    <div key={key} className="flex items-center gap-1.5">
-                      <CheckTickCircleSolidIcon
-                        className={`h-3.5 w-3.5 shrink-0 transition-colors ${
-                          checks[key] ? "text-emerald-500" : "text-gray-300"
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span>{label}</span>
-                    </div>
-                  ))}
-                </div>
+                  checks={checks}
+                  lengthLabel="8-100 characters"
+                />
               </div>
 
               <div>

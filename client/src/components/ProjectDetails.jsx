@@ -1,4 +1,5 @@
 import { createElement, useEffect, useState } from 'react'
+import { AnimatePresence, motion as Motion } from 'motion/react'
 import {
   AlertCircleIcon,
   ArrowLeftIcon,
@@ -7,6 +8,7 @@ import {
   Settings01Icon,
   UserCircleIcon,
 } from './icons'
+import { FAST_TRANSITION } from '../utils/motion'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getProjectById, getProjectMembers } from '../services/projectService'
@@ -111,7 +113,7 @@ const ProjectDetails = () => {
 
         {/* Tab nav */}
         <nav
-          className="mb-6 flex w-fit max-w-full overflow-x-auto rounded-lg border border-[#ebebeb] bg-[#fafafa]"
+          className="mb-6 flex w-fit max-w-full overflow-x-auto overflow-y-hidden rounded-lg border border-[#ebebeb] bg-[#fafafa] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           aria-label="Project sections"
         >
           {TABS.map(({ label, icon: Icon }) => (
@@ -119,42 +121,62 @@ const ProjectDetails = () => {
               key={label}
               type="button"
               onClick={() => setActiveTab(label)}
-              className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 px-3 text-sm transition-colors sm:px-4 ${
+              className={`relative inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 px-3 text-sm transition-colors sm:px-4 ${
                 activeTab === label
-                  ? 'bg-[#f2f2f2] font-medium text-[#171717]'
-                  : 'text-[#4d4d4d] hover:bg-[#fafafa] hover:text-[#171717]'
+                  ? 'font-medium text-[#171717]'
+                  : 'text-[#4d4d4d] hover:text-[#171717]'
               }`}
               aria-current={activeTab === label ? 'page' : undefined}
             >
-              {createElement(Icon, { className: 'h-4 w-4' })}
-              {label}
+              {activeTab === label && (
+                <Motion.span
+                  layoutId="project-details-active-tab"
+                  transition={FAST_TRANSITION}
+                  className="absolute inset-0 rounded-[7px] bg-[#f2f2f2]"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="relative z-10 inline-flex items-center gap-1.5">
+                {createElement(Icon, { className: 'h-4 w-4' })}
+                {label}
+              </span>
             </button>
           ))}
         </nav>
 
         {/* Tab content */}
-        {activeTab === 'Tasks' && (
-          <TasksTab projectId={projectId} members={members} userRole={userRole} />
-        )}
-        {activeTab === 'Members' && (
-          <MembersTab
-            projectId={projectId}
-            userRole={userRole}
-            currentUserId={user?._id}
-            projectCreatedBy={project.createdBy?._id || project.createdBy}
-          />
-        )}
-        {activeTab === 'Notes' && (
-          <NotesTab projectId={projectId} userRole={userRole} />
-        )}
-        {activeTab === 'Settings' && (
-          <SettingsTab
-            project={project}
-            userRole={userRole}
-            onProjectDeleted={() => navigate('/dashboard')}
-            onProjectUpdated={(updated) => updated && setProject((p) => ({ ...p, ...updated }))}
-          />
-        )}
+        <AnimatePresence mode="wait" initial={false}>
+          <Motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={FAST_TRANSITION}
+          >
+            {activeTab === 'Tasks' && (
+              <TasksTab projectId={projectId} members={members} userRole={userRole} />
+            )}
+            {activeTab === 'Members' && (
+              <MembersTab
+                projectId={projectId}
+                userRole={userRole}
+                currentUserId={user?._id}
+                projectCreatedBy={project.createdBy?._id || project.createdBy}
+              />
+            )}
+            {activeTab === 'Notes' && (
+              <NotesTab projectId={projectId} userRole={userRole} />
+            )}
+            {activeTab === 'Settings' && (
+              <SettingsTab
+                project={project}
+                userRole={userRole}
+                onProjectDeleted={() => navigate('/dashboard')}
+                onProjectUpdated={(updated) => updated && setProject((p) => ({ ...p, ...updated }))}
+              />
+            )}
+          </Motion.div>
+        </AnimatePresence>
       </div>
     </section>
   )

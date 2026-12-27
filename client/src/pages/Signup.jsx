@@ -4,7 +4,6 @@ import {
   ArrowRightIcon,
   AtMarkIcon,
   CheckTickCircleIcon,
-  CheckTickCircleSolidIcon,
   EnvelopeIcon,
   EyeOffIcon,
   EyeOnIcon,
@@ -12,6 +11,7 @@ import {
   RefreshIcon,
   UserIcon,
 } from "../components/icons";
+import PasswordChecklist from "../components/PasswordChecklist";
 import { useAuth } from "../context/AuthContext.jsx";
 import toast from "../utils/toast.js";
 import {
@@ -420,30 +420,7 @@ export default function Signup() {
             )}
 
             {/* Password Requirement Indicators */}
-            {formData.password && (
-              <div className="mt-2.5 p-2.5 bg-[#fafafa] border border-[#ebebeb] rounded-md space-y-1.5 text-xs text-[#4d4d4d]">
-                <div className="flex items-center gap-1.5">
-                  <CheckTickCircleSolidIcon className={`w-3.5 h-3.5 shrink-0 overflow-visible transition-colors ${checks.length ? "text-emerald-500" : "text-gray-300"}`} aria-hidden />
-                  <span>8 characters</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <CheckTickCircleSolidIcon className={`w-3.5 h-3.5 shrink-0 overflow-visible transition-colors ${checks.uppercase ? "text-emerald-500" : "text-gray-300"}`} aria-hidden />
-                  <span>Uppercase letter</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <CheckTickCircleSolidIcon className={`w-3.5 h-3.5 shrink-0 overflow-visible transition-colors ${checks.lowercase ? "text-emerald-500" : "text-gray-300"}`} aria-hidden />
-                  <span>Lowercase letter</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <CheckTickCircleSolidIcon className={`w-3.5 h-3.5 shrink-0 overflow-visible transition-colors ${checks.number ? "text-emerald-500" : "text-gray-300"}`} aria-hidden />
-                  <span>Number</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <CheckTickCircleSolidIcon className={`w-3.5 h-3.5 shrink-0 overflow-visible transition-colors ${checks.special ? "text-emerald-500" : "text-gray-300"}`} aria-hidden />
-                  <span>Special character</span>
-                </div>
-              </div>
-            )}
+            {formData.password && <PasswordChecklist checks={checks} />}
           </div>
 
           {/* Confirm Password Field */}

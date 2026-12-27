@@ -52,6 +52,10 @@
       "name": "check-tick-square-broken",
       "variant": "stroke"
     },
+    "check-tick-square-solid": {
+      "name": "check-tick-square",
+      "variant": "solid"
+    },
     "chevron-down": {
       "name": "chevron-down",
       "variant": "stroke"

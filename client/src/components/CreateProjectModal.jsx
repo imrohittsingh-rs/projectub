@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { AnimatePresence, motion as Motion } from "motion/react";
 import { MultipleCrossCancelIcon, RefreshIcon } from "./icons";
 import { createProject } from "../services/projectService";
+import { MODAL_BACKDROP_MOTION, MODAL_PANEL_MOTION } from "../utils/motion";
 
 const CreateProjectModal = ({ isOpen, onClose, onCreated }) => {
   const navigate = useNavigate();
@@ -20,8 +22,6 @@ const CreateProjectModal = ({ isOpen, onClose, onCreated }) => {
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, creating, onClose]);
-
-  if (!isOpen) return null;
 
   const handleClose = () => {
     if (creating) return;
@@ -53,16 +53,20 @@ const CreateProjectModal = ({ isOpen, onClose, onCreated }) => {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 p-4 backdrop-blur-[1px]"
-      onClick={(e) => e.target === e.currentTarget && handleClose()}
-    >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="create-project-title"
-        className="w-full max-w-md overflow-hidden rounded-xl border border-[#ebebeb] bg-white shadow-[0_8px_32px_rgba(0,0,0,0.10)]"
-      >
+    <AnimatePresence>
+      {isOpen && (
+        <Motion.div
+          {...MODAL_BACKDROP_MOTION}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 p-4 backdrop-blur-[1px]"
+          onClick={(e) => e.target === e.currentTarget && handleClose()}
+        >
+          <Motion.section
+            {...MODAL_PANEL_MOTION}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="create-project-title"
+            className="w-full max-w-md overflow-hidden rounded-xl border border-[#ebebeb] bg-white shadow-[0_8px_32px_rgba(0,0,0,0.10)]"
+          >
         <div className="flex items-center justify-between border-b border-[#ebebeb] px-5 py-4">
           <h2
             id="create-project-title"
@@ -138,8 +142,10 @@ const CreateProjectModal = ({ isOpen, onClose, onCreated }) => {
             </button>
           </div>
         </form>
-      </section>
-    </div>
+      </Motion.section>
+    </Motion.div>
+      )}
+    </AnimatePresence>
   );
 };
 

@@ -1,4 +1,3 @@
-import { User } from "../models/user.models.js";
 import { Project } from "../models/project.models.js";
 import { Task } from "../models/task.models.js";
 import { Subtask } from "../models/subtask.model.js";
@@ -206,14 +205,31 @@ const createSubTask = asyncHandler(async (req, res) => {
     .json(new ApiResponse(201, subtask, "Subtask created successfully"));
 });
 
-const updateSubTask = asyncHandler(async (req, res) => {
-  const { projectId, subTaskId } = req.params;
-  const { title, isCompleted } = req.body;
-
+const findSubtaskInProject = async (projectId, subTaskId) => {
   const project = await Project.findById(projectId);
   if (!project) {
     throw new ApiError(404, "Project not found");
   }
+
+  const existingSubtask = await Subtask.findById(subTaskId);
+  if (!existingSubtask) {
+    throw new ApiError(404, "Subtask not found");
+  }
+
+  const task = await Task.findOne({
+    _id: existingSubtask.task,
+    project: new mongoose.Types.ObjectId(projectId),
+  });
+  if (!task) {
+    throw new ApiError(404, "Subtask not found");
+  }
+
+  return { existingSubtask, task };
+};
+
+const updateSubTask = asyncHandler(async (req, res) => {
+  const { projectId, subTaskId } = req.params;
+  const { title, isCompleted } = req.body;
 
   const updates = {};
   if (req.user.role === UserRoleEnum.MEMBER) {
@@ -232,18 +248,10 @@ const updateSubTask = asyncHandler(async (req, res) => {
     throw new ApiError(400, "At least one subtask field is required");
   }
 
-  const existingSubtask = await Subtask.findById(subTaskId);
-  if (!existingSubtask) {
-    throw new ApiError(404, "Subtask not found");
-  }
-
-  const task = await Task.findOne({
-    _id: existingSubtask.task,
-    project: new mongoose.Types.ObjectId(projectId),
-  });
-  if (!task) {
-    throw new ApiError(404, "Subtask not found");
-  }
+  const { existingSubtask, task } = await findSubtaskInProject(
+    projectId,
+    subTaskId,
+  );
 
   const subtask = await Subtask.findOneAndUpdate(
     { _id: existingSubtask._id, task: task._id },
@@ -262,24 +270,10 @@ const updateSubTask = asyncHandler(async (req, res) => {
 
 const deleteSubTask = asyncHandler(async (req, res) => {
   const { projectId, subTaskId } = req.params;
-
-  const project = await Project.findById(projectId);
-  if (!project) {
-    throw new ApiError(404, "Project not found");
-  }
-
-  const existingSubtask = await Subtask.findById(subTaskId);
-  if (!existingSubtask) {
-    throw new ApiError(404, "Subtask not found");
-  }
-
-  const task = await Task.findOne({
-    _id: existingSubtask.task,
-    project: new mongoose.Types.ObjectId(projectId),
-  });
-  if (!task) {
-    throw new ApiError(404, "Subtask not found");
-  }
+  const { existingSubtask, task } = await findSubtaskInProject(
+    projectId,
+    subTaskId,
+  );
 
   const subtask = await Subtask.findOneAndDelete({
     _id: existingSubtask._id,

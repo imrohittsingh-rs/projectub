@@ -14,8 +14,8 @@ import Loader from "../Loadingspinner";
 import ConfirmDialog from "../ConfirmDialog";
 import Dropdown from "../Dropdown";
 import { ActionBtn, Input } from "./shared";
-import { initials, ROLE_CONFIG } from "./sharedData";
-import { ROLE_OPTIONS } from "../../utils/user";
+import { ROLE_CONFIG } from "./sharedData";
+import { ROLE_OPTIONS, getUserInitials } from "../../utils/user";
 import toast from "../../utils/toast.js";
 
 const MembersTab = ({ projectId, userRole, currentUserId, projectCreatedBy }) => {
@@ -211,7 +211,7 @@ const MembersTab = ({ projectId, userRole, currentUserId, projectCreatedBy }) =>
                 className="flex items-center gap-3 rounded-2xl border border-[#ebebeb] bg-white px-4 py-3"
               >
                 <div className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#171717] text-xs font-semibold text-white">
-                  {initials(user.fullName || user.username)}
+                  {getUserInitials(user)}
                   {user.avatar?.url && (
                     <img
                       src={user.avatar.url}
