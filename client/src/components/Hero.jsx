@@ -128,7 +128,7 @@ const Hero = () => {
         >
           <div className="relative w-full overflow-hidden bg-white">
             <img
-              src="/assets/dashboard.webp"
+              src="/assets/dashboard-preview.webp"
               alt="Preview of the Projectub dashboard, showing project summaries, recent tasks, and team projects"
               className="block h-auto w-full select-none"
               loading="eager"
