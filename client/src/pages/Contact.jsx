@@ -3,11 +3,13 @@ import { motion as Motion } from "motion/react";
 import {
   ArrowRightIcon,
   ChatIcon,
-  CheckTickCircleIcon,
+  RefreshIcon,
   UserCircleIcon,
 } from "../components/icons";
 import ReturnRightArrow from "../components/ReturnRightArrow";
 import Dropdown from "../components/Dropdown";
+import { submitContactForm } from "../services/contactService";
+import toast from "../utils/toast.js";
 import { EMAIL_REGEX } from "../utils/validation";
 
 const TOPIC_OPTIONS = [
@@ -56,10 +58,11 @@ const fieldClassName = (hasError) =>
 
 const Contact = () => {
   const [form, setForm] = useState(initialForm);
-  const [status, setStatus] = useState("");
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState(null);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const nextErrors = Object.fromEntries(
       Object.entries(form).map(([name, value]) => [
@@ -69,13 +72,35 @@ const Contact = () => {
     );
     setErrors(nextErrors);
     if (Object.values(nextErrors).some(Boolean)) {
-      setStatus("");
+      setFeedback(null);
       return;
     }
 
-    setStatus(
-      "Contact form submission isn't configured yet. Please check back soon.",
-    );
+    setSubmitting(true);
+    setFeedback(null);
+    try {
+      await submitContactForm({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        subject: form.subject.trim(),
+        message: form.message.trim(),
+      });
+      setForm(initialForm);
+      setErrors({});
+      setFeedback({
+        type: "success",
+        text: "Message sent. We'll get back to you soon.",
+      });
+      toast.success("Message sent successfully");
+    } catch (error) {
+      const message =
+        error?.response?.data?.message ||
+        "Unable to send your message right now. Please try again.";
+      setFeedback({ type: "error", text: message });
+      toast.error(message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const updateField = (event) => {
@@ -92,7 +117,6 @@ const Contact = () => {
         ),
       }));
     }
-    setStatus("");
   };
 
   const validateOnBlur = (event) => {
@@ -303,7 +327,6 @@ const Contact = () => {
                       subject: validateField("subject", value),
                     }));
                   }
-                  setStatus("");
                 }}
                 onBlur={() =>
                   setErrors((current) => ({
@@ -363,27 +386,37 @@ const Contact = () => {
                 </p>
               )}
             </div>
-            {status && (
-              <p
-                role="status"
-                className="flex items-start gap-2 rounded-[6px] border border-[#ebebeb] bg-[#fafafa] px-3 py-2.5 text-sm text-[#4d4d4d]"
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+              <Motion.button
+                type="submit"
+                disabled={submitting}
+                className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-[#171717] px-4 text-sm font-medium text-white transition-colors hover:bg-[#262626] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0070f3] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                whileHover={submitting ? undefined : { y: -1 }}
+                whileTap={submitting ? undefined : { scale: 0.98 }}
               >
-                <CheckTickCircleIcon
-                  aria-hidden="true"
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#8f8f8f]"
-                />
-                {status}
-              </p>
-            )}
-            <Motion.button
-              type="submit"
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[6px] bg-[#171717] px-4 text-sm font-medium text-white transition-colors hover:bg-[#262626] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0070f3] focus-visible:ring-offset-2 sm:w-auto"
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              Send message{" "}
-              <ArrowRightIcon aria-hidden="true" className="h-4 w-4" />
-            </Motion.button>
+                {submitting ? (
+                  <>
+                    <RefreshIcon aria-hidden="true" className="h-4 w-4 shrink-0 animate-spin" />
+                    Sending...
+                  </>
+                ) : (
+                  <>
+                    Send message
+                    <ArrowRightIcon aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  </>
+                )}
+              </Motion.button>
+              {feedback && (
+                <p
+                  role="status"
+                  className={`text-xs ${
+                    feedback.type === "success" ? "text-[#13795b]" : "text-[#ee0000]"
+                  }`}
+                >
+                  {feedback.text}
+                </p>
+              )}
+            </div>
           </form>
         </Motion.section>
       </main>

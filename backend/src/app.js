@@ -6,9 +6,11 @@ import authRouter from "./routes/auth.routes.js";
 import projectRouter from "./routes/project.routes.js";
 import taskRouter from "./routes/task.routes.js";
 import noteRouter from "./routes/note.routes.js";
+import contactRouter from "./routes/contact.routes.js";
 import cookieParser from "cookie-parser";
 
 const app = express();
+app.set("trust proxy", 1);
 
 // basic configuration
 app.use(express.json({ limit: "16kb" }));
@@ -31,6 +33,7 @@ app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/projects", projectRouter);
 app.use("/api/v1/tasks", taskRouter);
 app.use("/api/v1/notes", noteRouter);
+app.use("/api/v1/contact", contactRouter);
 
 app.get("/", (req, res) => {
   res.send("Hello there!");

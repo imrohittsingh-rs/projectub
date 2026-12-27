@@ -34,6 +34,7 @@ const sendEmail = async function (options) {
     await transporter.sendMail({
       from: mailFrom,
       to: options.email,
+      replyTo: options.replyTo,
       subject: options.subject,
       text: emailTextual,
       html: emailHtml,
@@ -82,7 +83,31 @@ const forgotPasswordMailgenContent = (username, passwordResetUrl) => {
   };
 };
 
+const contactMessageMailgenContent = ({ name, email, subject, message }) => {
+  const messageLines = message
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  return {
+    body: {
+      name: "Projectub Team",
+      intro: [
+        "You received a new message from the Projectub contact form.",
+        ...messageLines,
+      ],
+      dictionary: {
+        Name: name,
+        Email: email,
+        Topic: subject,
+      },
+      outro: "Reply directly to this email to respond to the sender.",
+    },
+  };
+};
+
 export {
+  contactMessageMailgenContent,
   emailVerificationMailgenContent,
   forgotPasswordMailgenContent,
   sendEmail,

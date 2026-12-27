@@ -201,6 +201,35 @@ const updateSubTaskValidator = () => {
   ];
 };
 
+const contactValidator = () => {
+  return [
+    body("name")
+      .trim()
+      .notEmpty()
+      .withMessage("Name is required")
+      .isLength({ min: 2, max: 100 })
+      .withMessage("Name must be between 2 and 100 characters"),
+    body("email")
+      .trim()
+      .notEmpty()
+      .withMessage("Email is required")
+      .isEmail()
+      .withMessage("Invalid email address"),
+    body("subject")
+      .trim()
+      .notEmpty()
+      .withMessage("Topic is required")
+      .isLength({ max: 120 })
+      .withMessage("Topic must be less than 120 characters"),
+    body("message")
+      .trim()
+      .notEmpty()
+      .withMessage("Message is required")
+      .isLength({ min: 10, max: 5000 })
+      .withMessage("Message must be between 10 and 5000 characters"),
+  ];
+};
+
 export {
   userRegisterValidator,
   userLoginValidator,
@@ -214,4 +243,5 @@ export {
   createSubTaskValidator,
   updateSubTaskValidator,
   createNoteValidator,
+  contactValidator,
 };

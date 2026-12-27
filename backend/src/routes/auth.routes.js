@@ -22,28 +22,42 @@ import {
 } from "../validators/index.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 import { upload, uploadAvatar } from "../middlewares/multer.middleware.js";
+import {
+  authRateLimiter,
+  emailActionRateLimiter,
+  refreshRateLimiter,
+} from "../middlewares/rate-limit.middleware.js";
 
 const router = Router();
 
 // unsecured routes
 router.post(
   "/register",
+  authRateLimiter,
   upload.single("avatar"),
   userRegisterValidator(),
   validate,
   handleUserRegister,
 );
-router.post("/login", userLoginValidator(), validate, handleUserLogin);
+router.post(
+  "/login",
+  authRateLimiter,
+  userLoginValidator(),
+  validate,
+  handleUserLogin,
+);
 router.get("/verify-email/:verificationToken", verifyEmail);
-router.post("/refresh-token", refreshAccessToken);
+router.post("/refresh-token", refreshRateLimiter, refreshAccessToken);
 router.post(
   "/forgot-password",
+  emailActionRateLimiter,
   userForgotPasswordValidator(),
   validate,
   forgotPasswordRequest,
 );
 router.post(
   "/reset-password/:resetToken",
+  authRateLimiter,
   userResetPasswordValidator(),
   validate,
   resetPassword,
@@ -56,10 +70,16 @@ router.put("/avatar", verifyJWT, uploadAvatar.single("avatar"), updateAvatar);
 router.post(
   "/change-password",
   verifyJWT,
+  authRateLimiter,
   userChangeCurrentPasswordValidator(),
   validate,
   changeCurrentPassword,
 );
-router.post("/resend-verification-email", verifyJWT, resendEmailVerification);
+router.post(
+  "/resend-verification-email",
+  verifyJWT,
+  emailActionRateLimiter,
+  resendEmailVerification,
+);
 
 export default router;
