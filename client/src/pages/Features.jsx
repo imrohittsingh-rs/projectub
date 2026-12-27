@@ -12,9 +12,6 @@ import {
   PencilEditIcon,
 } from "../components/icons";
 import { useAuth } from "../context/AuthContext";
-import image1 from "../assets/image1.webp";
-import image2 from "../assets/image2.webp";
-import image3 from "../assets/image3.webp";
 import FeatureCard from "../components/FeatureCard";
 
 const CoreFeatures = [
@@ -107,19 +104,19 @@ const Features = () => {
     {
       title: "Refresh the marketing site and launch the new homepage",
       project: "Website Redesign",
-      logo: image1,
+      logo: "/assets/image1.webp",
       status: "done",
     },
     {
       title: "Plan the next release and coordinate the product team",
       project: "Mobile App",
-      logo: image2,
+      logo: "/assets/image2.webp",
       status: "in_progress",
     },
     {
       title: "Set quarterly goals and track delivery milestones",
       project: "Q4 Planning",
-      logo: image3,
+      logo: "/assets/image3.webp",
       status: "todo",
     },
   ];

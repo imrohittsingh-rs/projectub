@@ -9,7 +9,6 @@ import {
   Settings01Icon,
   UserIcon,
 } from "./icons";
-import logo from "../assets/logo.png";
 import { useAuth } from "../context/AuthContext";
 
 const Navbar = () => {
@@ -76,9 +75,9 @@ const Navbar = () => {
           className="flex items-center gap-2.5 group focus:outline-none"
         >
           <img
-            src={logo}
+            src="/assets/logo.svg"
             alt="Projectub"
-            className="w-10 h-10 object-contain"
+            className="h-9 w-9 object-contain"
           />
           <span className="font-geist font-semibold tracking-wider text-base sm:text-lg uppercase text-[#171717]">
             Projectub

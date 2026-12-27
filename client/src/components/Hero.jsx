@@ -6,17 +6,17 @@ import {
   useReducedMotion,
 } from "motion/react";
 import { AvatarCircles } from "./AvatarCircles";
-import image1 from "../assets/image1.webp";
-import image2 from "../assets/image2.webp";
-import image3 from "../assets/image3.webp";
-import image4 from "../assets/image4.webp";
-import image5 from "../assets/image5.webp";
-import image6 from "../assets/image6.webp";
-import dashboardImage from "../assets/dashboard.webp";
 
 import { CodeIcon, PencilEditIcon, RocketShipIcon } from "./icons";
 
-const teamAvatars = [image1, image2, image3, image4, image5, image6];
+const teamAvatars = [
+  "/assets/image1.webp",
+  "/assets/image2.webp",
+  "/assets/image3.webp",
+  "/assets/image4.webp",
+  "/assets/image5.webp",
+  "/assets/image6.webp",
+];
 
 const heroActions = [
   {
@@ -159,7 +159,7 @@ const Hero = () => {
         >
           <div className="relative w-full overflow-hidden bg-white">
             <Motion.img
-              src={dashboardImage}
+              src="/assets/dashboard.webp"
               alt="Preview of the Projectub dashboard, showing project summaries, recent tasks, and team projects"
               className="block w-full h-auto select-none"
               loading="eager"

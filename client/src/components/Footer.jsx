@@ -6,7 +6,6 @@ import {
   LinkedinIcon,
   TwitterIcon,
 } from "./icons";
-import logo from "../assets/logo.png";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -92,7 +91,7 @@ const Footer = () => {
               aria-label="Projectub Home"
             >
               <img
-                src={logo}
+                src="/logo.png"
                 alt="Projectub Logo"
                 className="w-7 h-7 sm:w-8 sm:h-8 object-contain transition-transform duration-200 group-hover:scale-105"
               />
