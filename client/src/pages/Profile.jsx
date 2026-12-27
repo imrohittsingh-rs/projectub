@@ -12,6 +12,7 @@ import {
   RefreshIcon,
   UserIcon,
 } from "../components/icons";
+import Sidebar from "../components/Sidebar";
 import { useAuth } from "../context/AuthContext";
 import toast from "../utils/toast.js";
 
@@ -220,8 +221,10 @@ const Profile = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[#fafafa] px-4 py-8 sm:px-8">
-      <div className="mx-auto max-w-xl">
+    <div className="flex min-h-screen flex-col bg-[#fafafa] md:flex-row">
+      <Sidebar />
+      <main className="min-w-0 flex-1 px-4 py-8 sm:px-8">
+        <div className="mx-auto max-w-xl">
         <header className="mb-8">
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#171717]">
             Profile
@@ -440,7 +443,8 @@ const Profile = () => {
             </button>
           </form>
         </div>
-      </div>
+        </div>
+      </main>
     </div>
   );
 };

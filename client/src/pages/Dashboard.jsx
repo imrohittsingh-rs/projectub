@@ -202,7 +202,7 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] flex-col bg-[#fafafa] md:flex-row">
+    <div className="flex min-h-screen flex-col bg-[#fafafa] md:flex-row">
       <Sidebar />
       <main className="min-w-0 flex-1 p-6 text-[#171717] sm:p-8">
         <div className="mx-auto max-w-[1180px]">

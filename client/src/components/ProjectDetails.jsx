@@ -63,7 +63,7 @@ const ProjectDetails = () => {
 
   if (error || !project) {
     return (
-      <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-[#fafafa] px-4">
+      <div className="flex min-h-screen items-center justify-center bg-[#fafafa] px-4">
         <div className="max-w-sm text-center">
           <AlertCircleIcon className="mx-auto mb-3 h-8 w-8 text-[#ee0000]" aria-hidden />
           <p className="text-sm font-medium text-[#171717]">{error || 'Project not found'}</p>
@@ -80,7 +80,7 @@ const ProjectDetails = () => {
   }
 
   return (
-    <section className="min-h-[calc(100vh-4rem)] bg-[#fafafa] px-3 py-5 sm:px-6 sm:py-7">
+    <section className="min-h-screen bg-[#fafafa] px-3 py-5 sm:px-6 sm:py-7">
       <div className="mx-auto max-w-[1180px] rounded-2xl border border-[#ebebeb] bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)] sm:p-6">
         {/* Header */}
         <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

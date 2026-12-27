@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  CheckTickCircleSolidIcon,
   ChevronDownIcon,
   FolderIcon,
   GridDashboard02Icon,
@@ -7,8 +8,10 @@ import {
   MultipleCrossCancelIcon,
   PlusIcon,
   RefreshIcon,
+  Settings01Icon,
   SidebarMenuIcon,
   UserCircleIcon,
+  UserIcon,
 } from "./icons";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -32,10 +35,54 @@ const Sidebar = () => {
   );
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef(null);
   const [newName, setNewName] = useState("");
   const [newDesc, setNewDesc] = useState("");
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState("");
+
+  const isVerified = Boolean(user?.isEmailVerified);
+  const avatarUrl =
+    user?.avatar?.url || (typeof user?.avatar === "string" ? user.avatar : "");
+
+  const getInitials = () => {
+    if (!user) return "U";
+    if (user.fullName) {
+      const parts = user.fullName.trim().split(/\s+/);
+      if (parts.length > 1) {
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+      return user.fullName.slice(0, 2).toUpperCase();
+    }
+    if (user.username) {
+      return user.username.slice(0, 2).toUpperCase();
+    }
+    return "U";
+  };
+
+  useEffect(() => {
+    if (!profileMenuOpen) return undefined;
+    const handleClickOutside = (event) => {
+      if (
+        profileMenuRef.current &&
+        !profileMenuRef.current.contains(event.target)
+      ) {
+        setProfileMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [profileMenuOpen]);
 
   useEffect(() => {
     if (typeof window === "undefined") return undefined;
@@ -51,7 +98,7 @@ const Sidebar = () => {
     return () => mediaQuery.removeEventListener("change", handleChange);
   }, []);
 
-  const isCollapsed = isDesktop && !isHovered && !isFocused;
+  const isCollapsed = isDesktop && !isHovered && !isFocused && !profileMenuOpen;
 
   const loadProjects = useCallback(async () => {
     try {
@@ -106,6 +153,7 @@ const Sidebar = () => {
 
   const handleLogout = async () => {
     try {
+      setProfileMenuOpen(false);
       await logout();
       navigate("/login");
     } catch (err) {
@@ -117,7 +165,7 @@ const Sidebar = () => {
 
   return (
     <>
-      <div className="w-full shrink-0 md:sticky md:top-16 md:z-30 md:h-[calc(100vh-4rem)] md:w-[69px]">
+      <div className="w-full shrink-0 md:sticky md:top-0 md:z-30 md:h-screen md:w-[69px]">
         <aside
           onMouseEnter={() => isDesktop && setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
@@ -135,6 +183,31 @@ const Sidebar = () => {
             className="flex h-full flex-col gap-4 px-3 py-4"
             aria-label={`${user?.fullName || user?.username || "User"} dashboard navigation`}
           >
+            {/* Brand link */}
+            <Link
+              to="/dashboard"
+              className="flex h-11 w-full shrink-0 items-center overflow-hidden rounded-md focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0070f3]"
+              aria-label="Projectub Dashboard"
+              title={isCollapsed ? "Projectub" : undefined}
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center">
+                <img
+                  src="/assets/logo.svg"
+                  alt=""
+                  className="h-7 w-7 object-contain"
+                />
+              </span>
+              <span
+                className={`whitespace-nowrap pr-3 font-geist text-sm font-semibold uppercase tracking-wider text-[#171717] transition-opacity duration-150 motion-reduce:transition-none ${
+                  isCollapsed
+                    ? "pointer-events-none opacity-0"
+                    : "opacity-100 delay-75"
+                }`}
+              >
+                Projectub
+              </span>
+            </Link>
+
             {/* Workspace section */}
             <section className="shrink-0">
               <div className="space-y-1">
@@ -285,26 +358,123 @@ const Sidebar = () => {
               )}
             </section>
 
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="mt-auto flex h-11 w-full shrink-0 cursor-pointer items-center overflow-hidden rounded-md text-sm font-medium text-[#ee0000] transition-colors hover:bg-[#fef2f2] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#ee0000]"
-              title={isCollapsed ? "Sign out" : undefined}
-              aria-label="Sign out"
+            <div
+              ref={profileMenuRef}
+              className="relative mt-auto shrink-0 border-t border-[#ebebeb] pt-3"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center">
-                <LogOutRightIcon className="h-5 w-5" aria-hidden />
-              </span>
-              <span
-                className={`whitespace-nowrap pr-3 transition-opacity duration-150 motion-reduce:transition-none ${
-                  isCollapsed
-                    ? "pointer-events-none opacity-0"
-                    : "opacity-100 delay-75"
-                }`}
+              {profileMenuOpen && !isCollapsed && (
+                <div
+                  role="menu"
+                  aria-orientation="vertical"
+                  aria-labelledby="sidebar-profile-button"
+                  className="mb-2 flex flex-col gap-1 rounded-xl border border-[#ebebeb] bg-white p-1.5 shadow-[0_2px_2px_rgba(0,0,0,0.03),0_8px_16px_-4px_rgba(0,0,0,0.08)] md:absolute md:bottom-full md:left-0 md:right-0 md:z-40 md:mb-2"
+                >
+                  <Link
+                    to="/profile"
+                    onClick={() => setProfileMenuOpen(false)}
+                    className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-[#171717] transition-colors hover:bg-[#f2f2f2]"
+                    role="menuitem"
+                  >
+                    <UserIcon className="h-4 w-4 text-[#4d4d4d]" aria-hidden />
+                    <span>Profile</span>
+                  </Link>
+                  <Link
+                    to="/profile"
+                    onClick={() => setProfileMenuOpen(false)}
+                    className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-[#171717] transition-colors hover:bg-[#f2f2f2]"
+                    role="menuitem"
+                  >
+                    <Settings01Icon
+                      className="h-4 w-4 text-[#4d4d4d]"
+                      aria-hidden
+                    />
+                    <span>Settings</span>
+                  </Link>
+                  <div className="mt-1 border-t border-[#f2f2f2] pt-1">
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-md bg-[#fee2e2]/60 px-2.5 py-2 text-left text-sm font-medium text-[#ee0000] transition-colors hover:bg-[#fee2e2]"
+                      role="menuitem"
+                    >
+                      <LogOutRightIcon className="h-4 w-4" aria-hidden />
+                      <span>Sign Out</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <button
+                id="sidebar-profile-button"
+                type="button"
+                onClick={() => setProfileMenuOpen((prev) => !prev)}
+                aria-expanded={profileMenuOpen}
+                aria-haspopup="menu"
+                aria-label="Open profile menu"
+                title={isCollapsed ? user?.fullName || user?.username || "Profile" : undefined}
+                className="flex h-12 w-full cursor-pointer items-center overflow-hidden rounded-md text-left transition-colors hover:bg-[#fafafa] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0070f3]"
               >
-                Sign Out
-              </span>
-            </button>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center">
+                  <span className="relative shrink-0">
+                    <span
+                      className={`block h-8 w-8 overflow-hidden rounded-full bg-white p-[1.5px] transition-colors ${
+                        isVerified
+                          ? "ring-2 ring-[#0d9488] ring-offset-1"
+                          : "ring-2 ring-amber-500 ring-offset-1"
+                      }`}
+                    >
+                      {avatarUrl ? (
+                        <img
+                          src={avatarUrl}
+                          alt={user?.fullName || user?.username || "Profile"}
+                          className="h-full w-full rounded-full object-cover"
+                        />
+                      ) : (
+                        <span className="flex h-full w-full items-center justify-center rounded-full bg-[#171717] text-[11px] font-semibold tracking-wide text-white">
+                          {getInitials()}
+                        </span>
+                      )}
+                    </span>
+                    {isVerified ? (
+                      <span
+                        title="Email verified"
+                        className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-white shadow-xs"
+                      >
+                        <CheckTickCircleSolidIcon
+                          className="h-3.5 w-3.5 text-[#0d9488]"
+                          aria-hidden
+                        />
+                      </span>
+                    ) : (
+                      <span
+                        title="Email not verified"
+                        className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full border-[1.5px] border-white bg-amber-500 shadow-xs"
+                      >
+                        <span className="text-[8px] font-bold leading-none text-white">
+                          !
+                        </span>
+                      </span>
+                    )}
+                  </span>
+                </span>
+                <span
+                  className={`min-w-0 flex-1 pr-3 transition-opacity duration-150 motion-reduce:transition-none ${
+                    isCollapsed
+                      ? "pointer-events-none opacity-0"
+                      : "opacity-100 delay-75"
+                  }`}
+                >
+                  <span className="block truncate whitespace-nowrap text-sm font-medium leading-tight text-[#171717]">
+                    {user?.fullName || user?.username || "Account"}
+                  </span>
+                  {user?.email && (
+                    <span className="block truncate whitespace-nowrap text-xs leading-tight text-[#8f8f8f]">
+                      {user.email}
+                    </span>
+                  )}
+                </span>
+              </button>
+            </div>
           </nav>
         </aside>
       </div>
