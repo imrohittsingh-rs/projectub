@@ -142,17 +142,15 @@ const Sidebar = () => {
             className="flex h-full flex-col gap-4 px-3 py-4"
             aria-label={`${user?.fullName || user?.username || "User"} dashboard navigation`}
           >
-            {/* Brand link */}
-            <Link
-              to="/dashboard"
-              className="flex h-11 w-full shrink-0 items-center overflow-hidden rounded-md focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0070f3]"
-              aria-label="Projectub Dashboard"
+            {/* Brand */}
+            <div
+              className="flex h-11 w-full shrink-0 items-center overflow-hidden rounded-md select-none"
               title={isCollapsed ? "Projectub" : undefined}
             >
               <span className="flex h-11 w-11 shrink-0 items-center justify-center">
                 <img
                   src="/assets/logo.svg"
-                  alt=""
+                  alt="Projectub"
                   className="h-7 w-7 object-contain"
                 />
               </span>
@@ -165,7 +163,7 @@ const Sidebar = () => {
               >
                 Projectub
               </span>
-            </Link>
+            </div>
 
             {/* Workspace section */}
             <section className="shrink-0">
