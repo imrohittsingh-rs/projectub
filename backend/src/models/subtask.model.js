@@ -25,4 +25,6 @@ const subtaskSchema = new Schema(
   { timestamps: true },
 );
 
+subtaskSchema.index({ task: 1 });
+
 export const Subtask = mongoose.model("Subtask", subtaskSchema);

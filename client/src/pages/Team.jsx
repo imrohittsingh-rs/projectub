@@ -44,7 +44,8 @@ const Team = () => {
       setLoading(true)
       setError('')
       try {
-        const response = await getProjects()
+        const forceRefresh = refreshKey > 0
+        const response = await getProjects({ force: forceRefresh })
         const entries = response?.data || []
         const projectList = entries
           .filter((entry) => entry?.project?._id)
@@ -53,7 +54,7 @@ const Team = () => {
         const results = await Promise.allSettled(
           projectList.map(async (project) => {
             const [memberResponse, taskResponse] = await Promise.all([
-              getProjectMembers(project._id),
+              getProjectMembers(project._id, { force: forceRefresh }),
               getTasks(project._id),
             ])
             return {

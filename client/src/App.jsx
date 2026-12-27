@@ -8,12 +8,12 @@ import { useLocation } from 'react-router-dom';
 
 // Inner layout component that reads location after Router is mounted
 const Layout = () => {
-  const { user, loading } = useAuth();
+  const { user } = useAuth();
   const location = useLocation();
   const isAppPage = ['/dashboard', '/tasks', '/projects', '/profile', '/team'].some(
     (p) => location.pathname === p || location.pathname.startsWith(p + '/')
   );
-  const showNavbar = !user && !isAppPage && !loading;
+  const showNavbar = !user && !isAppPage;
 
   return (
     <div className="flex flex-col min-h-screen bg-[#fafafa]">

@@ -5,6 +5,7 @@ import {
   useState
 } from "react";
 import toast from "../utils/toast.js";
+import { clearCache } from "../utils/requestCache.js";
 
 import {
   login as loginService,
@@ -49,6 +50,7 @@ export const AuthProvider = ({ children }) => {
     }
 
     const login = async (userData) => {
+        clearCache();
         const response = await loginService(userData);
         const loggedInUser = response?.data?.user;
         setUser(loggedInUser);
@@ -57,6 +59,7 @@ export const AuthProvider = ({ children }) => {
 
     const logout = async () => {
         await logoutService();
+        clearCache();
         setUser(null);
         toast.success("Signed out successfully");
     }

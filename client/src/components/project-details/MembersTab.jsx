@@ -5,6 +5,7 @@ import {
   PlusIcon,
 } from "../icons";
 import {
+  getCachedProjectMembers,
   getProjectMembers,
   addMemberToProject,
   updateMemberRole,
@@ -18,9 +19,21 @@ import { ROLE_CONFIG } from "./sharedData";
 import { ROLE_OPTIONS, getUserInitials } from "../../utils/user";
 import toast from "../../utils/toast.js";
 
-const MembersTab = ({ projectId, userRole, currentUserId, projectCreatedBy }) => {
-  const [members, setMembers] = useState([]);
-  const [loading, setLoading] = useState(true);
+const MembersTab = ({
+  projectId,
+  userRole,
+  currentUserId,
+  projectCreatedBy,
+  initialMembers,
+  onMembersChange,
+}) => {
+  const seededMembers =
+    Array.isArray(initialMembers) && initialMembers.length > 0
+      ? initialMembers
+      : getCachedProjectMembers(projectId);
+
+  const [members, setMembers] = useState(() => seededMembers || []);
+  const [loading, setLoading] = useState(() => seededMembers === null);
   const [error, setError] = useState("");
   const [showAdd, setShowAdd] = useState(false);
   const [addEmail, setAddEmail] = useState("");
@@ -32,23 +45,27 @@ const MembersTab = ({ projectId, userRole, currentUserId, projectCreatedBy }) =>
   const isAdmin = userRole === "admin";
   const canAddMembers = isAdmin || userRole === "project_admin";
 
-  const loadMembers = useCallback(async () => {
+  const loadMembers = useCallback(async (force = false) => {
     try {
-      const res = await getProjectMembers(projectId);
-      setMembers(Array.isArray(res?.data) ? res.data : []);
+      const res = await getProjectMembers(projectId, { force });
+      const list = Array.isArray(res?.data) ? res.data : [];
+      setMembers(list);
+      onMembersChange?.(list);
     } catch {
       setError("Unable to load members");
     } finally {
       setLoading(false);
     }
-  }, [projectId]);
+  }, [onMembersChange, projectId]);
 
   useEffect(() => {
     let active = true;
     getProjectMembers(projectId)
       .then((response) => {
-        if (active)
-          setMembers(Array.isArray(response?.data) ? response.data : []);
+        if (!active) return;
+        const list = Array.isArray(response?.data) ? response.data : [];
+        setMembers(list);
+        onMembersChange?.(list);
       })
       .catch(() => {
         if (active) setError("Unable to load members");
@@ -60,7 +77,7 @@ const MembersTab = ({ projectId, userRole, currentUserId, projectCreatedBy }) =>
     return () => {
       active = false;
     };
-  }, [projectId]);
+  }, [onMembersChange, projectId]);
 
   const handleAdd = async (e) => {
     e.preventDefault();
@@ -74,7 +91,7 @@ const MembersTab = ({ projectId, userRole, currentUserId, projectCreatedBy }) =>
       setAddEmail("");
       setAddRole("member");
       setShowAdd(false);
-      await loadMembers();
+      await loadMembers(true);
       toast.success("Invitation sent");
     } catch (err) {
       toast.error(err?.response?.data?.message || "Failed to invite member");
@@ -86,9 +103,13 @@ const MembersTab = ({ projectId, userRole, currentUserId, projectCreatedBy }) =>
   const handleRoleChange = async (userId, newRole) => {
     try {
       await updateMemberRole(projectId, userId, { newRole });
-      setMembers((prev) =>
-        prev.map((m) => (m.user._id === userId ? { ...m, role: newRole } : m)),
-      );
+      setMembers((prev) => {
+        const next = prev.map((m) =>
+          m.user._id === userId ? { ...m, role: newRole } : m,
+        );
+        onMembersChange?.(next);
+        return next;
+      });
       toast.success("Member role updated");
     } catch {
       toast.error("Failed to update member role");
@@ -104,7 +125,11 @@ const MembersTab = ({ projectId, userRole, currentUserId, projectCreatedBy }) =>
     setRemoving(true);
     try {
       await deleteMember(projectId, memberToRemove._id);
-      setMembers((prev) => prev.filter((m) => m.user._id !== memberToRemove._id));
+      setMembers((prev) => {
+        const next = prev.filter((m) => m.user._id !== memberToRemove._id);
+        onMembersChange?.(next);
+        return next;
+      });
       setMemberToRemove(null);
       toast.success("Member removed");
     } catch (err) {

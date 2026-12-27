@@ -1,37 +1,42 @@
-import React from 'react';
+import { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion as Motion } from 'motion/react';
+import { motion as Motion } from 'motion/react';
 
 import { useAuth } from '../context/AuthContext';
 import { AppPageSkeleton } from '../components/Skeletons';
 import { PAGE_MOTION } from '../utils/motion';
-import Login from '../pages/Login';
-import Signup from '../pages/Signup';
 import Home from '../pages/Home';
-import Features from '../pages/Features';
-import Dashboard from '../pages/Dashboard';
-import Workspace from '../pages/Workspace';
-import Profile from '../pages/Profile';
-import NotFound from '../pages/NotFound';
-import Team from '../pages/Team';
-import ResetPassword from '../pages/ResetPassword';
-import AllTasks from '../pages/AllTasks';
-import Contact from '../pages/Contact';
+
+const Login = lazy(() => import('../pages/Login'));
+const Signup = lazy(() => import('../pages/Signup'));
+const Features = lazy(() => import('../pages/Features'));
+const Dashboard = lazy(() => import('../pages/Dashboard'));
+const Workspace = lazy(() => import('../pages/Workspace'));
+const Profile = lazy(() => import('../pages/Profile'));
+const NotFound = lazy(() => import('../pages/NotFound'));
+const Team = lazy(() => import('../pages/Team'));
+const ResetPassword = lazy(() => import('../pages/ResetPassword'));
+const AllTasks = lazy(() => import('../pages/AllTasks'));
+const Contact = lazy(() => import('../pages/Contact'));
+
+const APP_PREFIXES = ['/dashboard', '/tasks', '/projects', '/profile', '/team'];
 
 const LandingRoute = () => {
   const { user, loading } = useAuth();
 
-  if (loading) return <AppPageSkeleton />;
-  if (user) return <Navigate to="/dashboard" replace />;
+  if (!loading && user) return <Navigate to="/dashboard" replace />;
 
   return <Home />;
 };
 
 const AppRoutes = () => {
   const location = useLocation();
+  const isAppRoute = APP_PREFIXES.some(
+    (prefix) => location.pathname === prefix || location.pathname.startsWith(`${prefix}/`),
+  );
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
+    <Suspense fallback={isAppRoute ? <AppPageSkeleton /> : null}>
       <Motion.div key={location.pathname} {...PAGE_MOTION}>
         <Routes location={location}>
           {/* Public routes */}
@@ -53,7 +58,7 @@ const AppRoutes = () => {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Motion.div>
-    </AnimatePresence>
+    </Suspense>
   );
 };
 

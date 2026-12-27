@@ -67,7 +67,7 @@ const getProjects = asyncHandler(async (req, res) => {
     {
       // 1. Find the current user’s project memberships
       $match: {
-        user: new mongoose.Types.ObjectId(req.user.id),
+        user: new mongoose.Types.ObjectId(req.user._id),
       },
     },
     {
@@ -79,19 +79,20 @@ const getProjects = asyncHandler(async (req, res) => {
         as: "projects",
         pipeline: [
           {
-            // 3. Get all members in the project (it runs for each project in the projects array)
+            // 3. Count members without transferring full member documents
             $lookup: {
               from: "projectmembers",
               localField: "_id",
               foreignField: "project",
               as: "projectmembers",
+              pipeline: [{ $count: "count" }],
             },
           },
           {
-            // 4. Count the number of members in the project
+            // 4. Extract member count
             $addFields: {
               members: {
-                $size: "$projectmembers",
+                $ifNull: [{ $arrayElemAt: ["$projectmembers.count", 0] }, 0],
               },
             },
           },
@@ -126,7 +127,7 @@ const getProjects = asyncHandler(async (req, res) => {
 
 const getProjectById = asyncHandler(async (req, res) => {
   const { projectId } = req.params;
-  const project = await Project.findById(projectId);
+  const project = await Project.findById(projectId).lean();
   if (!project) {
     throw new ApiError(404, "Project not found");
   }
@@ -173,53 +174,54 @@ const addMemberToProject = asyncHandler(async (req, res) => {
 
 const getProjectMembers = asyncHandler(async (req, res) => {
   const { projectId } = req.params;
-  const project = await Project.findById(projectId);
+  const [projectExists, projectMembers] = await Promise.all([
+    Project.exists({ _id: projectId }),
+    ProjectMember.aggregate([
+      {
+        $match: {
+          project: new mongoose.Types.ObjectId(projectId),
+        },
+      },
+      {
+        $lookup: {
+          from: "users",
+          localField: "user",
+          foreignField: "_id",
+          as: "user",
+          pipeline: [
+            {
+              $project: {
+                _id: 1,
+                username: 1,
+                email: 1,
+                fullName: 1,
+                avatar: 1,
+              },
+            },
+          ],
+        },
+      },
+      {
+        $addFields: {
+          user: { $arrayElemAt: ["$user", 0] },
+        },
+      },
+      {
+        $project: {
+          project: 1,
+          user: 1,
+          role: 1,
+          createdAt: 1,
+          updatedAt: 1,
+          _id: 0,
+        },
+      },
+    ]),
+  ]);
 
-  if (!project) {
+  if (!projectExists) {
     throw new ApiError(404, "Project not found");
   }
-
-  const projectMembers = await ProjectMember.aggregate([
-    {
-      $match: {
-        project: new mongoose.Types.ObjectId(projectId),
-      },
-    },
-    {
-      $lookup: {
-        from: "users",
-        localField: "user",
-        foreignField: "_id",
-        as: "user",
-        pipeline: [
-          {
-            $project: {
-              _id: 1,
-              username: 1,
-              email: 1,
-              fullName: 1,
-              avatar: 1,
-            },
-          },
-        ],
-      },
-    },
-    {
-      $addFields: {
-        user: { $arrayElemAt: ["$user", 0] },
-      },
-    },
-    {
-      $project: {
-        project: 1,
-        user: 1,
-        role: 1,
-        createdAt: 1,
-        updatedAt: 1,
-        _id: 0,
-      },
-    },
-  ]);
 
   return res
     .status(200)
@@ -233,7 +235,7 @@ const getProjectMembers = asyncHandler(async (req, res) => {
 });
 
 const assertNotProjectCreator = async (projectId, userId, message) => {
-  const project = await Project.findById(projectId).select("createdBy");
+  const project = await Project.findById(projectId).select("createdBy").lean();
   if (!project) {
     throw new ApiError(404, "Project not found");
   }

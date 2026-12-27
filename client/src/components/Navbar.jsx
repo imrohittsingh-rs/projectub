@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { motion as Motion } from "motion/react";
+import { AnimatePresence, motion as Motion } from "motion/react";
 import {
   BurgerMenuThreeIcon,
   CheckTickCircleSolidIcon,
@@ -240,10 +240,16 @@ const Navbar = () => {
       </div>
 
       {/* Mobile Drawer */}
+      <AnimatePresence initial={false}>
       {mobileMenuOpen && (
-        <div
+        <Motion.div
+          key="mobile-nav-drawer"
           id="mobile-navigation"
-          className="md:hidden border-t border-black/6 bg-white/95 backdrop-blur-xl px-4 pt-3 pb-5 space-y-3"
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: "auto" }}
+          exit={{ opacity: 0, height: 0 }}
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="md:hidden overflow-hidden border-t border-black/6 bg-white/95 backdrop-blur-xl px-4 pt-3 pb-5 space-y-3"
         >
           {/* User profile banner on mobile */}
           {user && (
@@ -380,8 +386,9 @@ const Navbar = () => {
               </>
             )}
           </div>
-        </div>
+        </Motion.div>
       )}
+      </AnimatePresence>
     </header>
   );
 };

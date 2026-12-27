@@ -11,7 +11,13 @@ import {
 import { FAST_TRANSITION } from '../utils/motion'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { getProjectById, getProjectMembers } from '../services/projectService'
+import {
+  getCachedProjectMembers,
+  getCachedProjectSummary,
+  getProjectById,
+  getProjectMembers,
+} from '../services/projectService'
+import { getTasks } from '../services/taskService'
 import { ProjectDetailsSkeleton } from './Skeletons'
 import TasksTab from './project-details/TasksTab'
 import MembersTab from './project-details/MembersTab'
@@ -31,32 +37,51 @@ const ProjectDetails = () => {
   const { user } = useAuth()
   const navigate = useNavigate()
 
-  const [project, setProject] = useState(null)
-  const [userRole, setUserRole] = useState('member')
-  const [members, setMembers] = useState([])
-  const [loading, setLoading] = useState(true)
+  const cachedSummary = getCachedProjectSummary(projectId)
+  const cachedMembers = getCachedProjectMembers(projectId)
+
+  const [project, setProject] = useState(() => cachedSummary.project)
+  const [userRole, setUserRole] = useState(() => {
+    if (cachedSummary.role) return cachedSummary.role
+    const currentMember = cachedMembers?.find((member) => member.user?._id === user?._id)
+    return currentMember?.role || 'member'
+  })
+  const [members, setMembers] = useState(() => cachedMembers || [])
+  const [loading, setLoading] = useState(() => !cachedSummary.project)
   const [error, setError] = useState('')
   const [activeTab, setActiveTab] = useState('Tasks')
 
   useEffect(() => {
     let active = true
 
-    Promise.all([getProjectById(projectId), getProjectMembers(projectId)])
-      .then(([projectResponse, membersResponse]) => {
-        if (!active) return
+    // Kick off tasks fetch alongside project and members to avoid a sequential waterfall.
+    getTasks(projectId).catch(() => {})
 
+    getProjectById(projectId)
+      .then((projectResponse) => {
+        if (!active) return
         setProject(projectResponse?.data?.project || projectResponse?.data)
+        setError('')
+      })
+      .catch(() => {
+        if (active) {
+          setProject(null)
+          setError('Unable to load project. It may not exist or you may not have access.')
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    getProjectMembers(projectId)
+      .then((membersResponse) => {
+        if (!active) return
         const memberList = Array.isArray(membersResponse?.data) ? membersResponse.data : []
         setMembers(memberList)
         const currentMember = memberList.find((member) => member.user?._id === user?._id)
         setUserRole(currentMember?.role || 'member')
       })
-      .catch(() => {
-        if (active) setError('Unable to load project. It may not exist or you may not have access.')
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
+      .catch(() => {})
 
     return () => { active = false }
   }, [projectId, user?._id])
@@ -162,6 +187,8 @@ const ProjectDetails = () => {
                 userRole={userRole}
                 currentUserId={user?._id}
                 projectCreatedBy={project.createdBy?._id || project.createdBy}
+                initialMembers={members}
+                onMembersChange={setMembers}
               />
             )}
             {activeTab === 'Notes' && (

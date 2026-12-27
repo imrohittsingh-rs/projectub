@@ -78,7 +78,7 @@ const Sidebar = () => {
 
   const loadProjects = useCallback(async () => {
     try {
-      const response = await getProjects();
+      const response = await getProjects({ force: true });
       setProjects(response?.data ?? []);
     } catch {
       setProjectsError("Unable to load projects");

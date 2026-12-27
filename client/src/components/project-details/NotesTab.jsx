@@ -6,6 +6,7 @@ import {
   PlusIcon,
 } from "../icons";
 import {
+  getCachedNotes,
   getNotes,
   createNote,
   updateNote,
@@ -17,8 +18,9 @@ import { ActionBtn, Textarea } from "./shared";
 import toast from "../../utils/toast.js";
 
 const NotesTab = ({ projectId, userRole }) => {
-  const [notes, setNotes] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const cachedNotes = getCachedNotes(projectId);
+  const [notes, setNotes] = useState(() => cachedNotes || []);
+  const [loading, setLoading] = useState(() => cachedNotes === null);
   const [error, setError] = useState("");
   const [editingNote, setEditingNote] = useState(null); // null | { _id, content } | 'new'
   const [draft, setDraft] = useState("");
@@ -28,9 +30,9 @@ const NotesTab = ({ projectId, userRole }) => {
 
   const isAdmin = userRole === "admin";
 
-  const loadNotes = useCallback(async () => {
+  const loadNotes = useCallback(async (force = false) => {
     try {
-      const res = await getNotes(projectId);
+      const res = await getNotes(projectId, { force });
       setNotes(Array.isArray(res?.data) ? res.data : []);
     } catch {
       setError("Unable to load notes");
@@ -69,7 +71,7 @@ const NotesTab = ({ projectId, userRole }) => {
       }
       setEditingNote(null);
       setDraft("");
-      await loadNotes();
+      await loadNotes(true);
       toast.success(editingNote === "new" ? "Note created" : "Note updated");
     } catch {
       toast.error("Failed to save note");

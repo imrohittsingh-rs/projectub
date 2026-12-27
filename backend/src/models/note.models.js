@@ -20,4 +20,6 @@ const noteSchema = new Schema(
   { timestamps: true },
 );
 
+noteSchema.index({ project: 1, createdAt: -1 });
+
 export const Note = mongoose.model("Note", noteSchema);

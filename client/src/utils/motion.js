@@ -11,10 +11,9 @@ export const BASE_TRANSITION = {
 };
 
 export const PAGE_MOTION = {
-  initial: { opacity: 0, y: 8 },
+  initial: { opacity: 0.99, y: 6 },
   animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -4 },
-  transition: { duration: 0.2, ease: EASE_OUT },
+  transition: { duration: 0.18, ease: EASE_OUT },
 };
 
 export const MODAL_BACKDROP_MOTION = {

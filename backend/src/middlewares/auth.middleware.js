@@ -17,14 +17,17 @@ export const verifyJWT = asyncHandler(async (req, res, next) => {
     const decodedToken = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
 
     // fetch user from database and attach it to the request object
-    const user = await User.findById(decodedToken?._id).select(
-      "-password -refreshToken -emailVerificationToken -emailVerificationExpiry",
-    );
+    const user = await User.findById(decodedToken?._id)
+      .select(
+        "-password -refreshToken -emailVerificationToken -emailVerificationExpiry",
+      )
+      .lean();
 
     if (!user) {
       throw new ApiError(401, "Invalid Access Token.");
     }
 
+    user.id = user._id.toString();
     req.user = user;
     next();
   } catch (error) {
@@ -46,7 +49,9 @@ export const validateProjectPermission = (roles = []) =>
     const project = await ProjectMember.findOne({
       project: new mongoose.Types.ObjectId(projectId),
       user: new mongoose.Types.ObjectId(req.user._id),
-    });
+    })
+      .select("role")
+      .lean();
 
     if (!project) {
       throw new ApiError(400, "Project not found");

@@ -7,7 +7,10 @@ import { asyncHandler } from "../utils/async-handler.js";
 const getNotes = asyncHandler(async (req, res) => {
   const notes = await Note.find({
     project: new mongoose.Types.ObjectId(req.params.projectId),
-  }).populate("createdBy", "username fullName email");
+  })
+    .sort({ createdAt: -1 })
+    .populate("createdBy", "username fullName email")
+    .lean();
 
   return res
     .status(200)
@@ -31,7 +34,9 @@ const getNoteById = asyncHandler(async (req, res) => {
   const note = await Note.findOne({
     _id: req.params.noteId,
     project: req.params.projectId,
-  }).populate("createdBy", "username fullName email");
+  })
+    .populate("createdBy", "username fullName email")
+    .lean();
 
   if (!note) {
     throw new ApiError(404, "Note not found");

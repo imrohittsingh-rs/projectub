@@ -10,16 +10,20 @@ import mongoose from "mongoose";
 const getTasks = asyncHandler(async (req, res) => {
   const { projectId } = req.params;
 
-  const project = await Project.findById(projectId);
-  if (!project) {
+  const [projectExists, tasks] = await Promise.all([
+    Project.exists({ _id: projectId }),
+    Task.find({
+      project: new mongoose.Types.ObjectId(projectId),
+    })
+      .sort({ updatedAt: -1 })
+      .populate("assignedTo", "avatar username fullName")
+      .populate("assignedBy", "avatar username fullName")
+      .lean(),
+  ]);
+
+  if (!projectExists) {
     throw new ApiError(404, "Project not found");
   }
-
-  const tasks = await Task.find({
-    project: new mongoose.Types.ObjectId(projectId),
-  })
-    .populate("assignedTo", "avatar username fullName")
-    .populate("assignedBy", "avatar username fullName");
   return res
     .status(200)
     .json(new ApiResponse(200, tasks, "Tasks fetched successfully"));
@@ -29,8 +33,8 @@ const createTask = asyncHandler(async (req, res) => {
   const { title, description, assignedTo, status } = req.body;
   const { projectId } = req.params;
 
-  const project = await Project.findById(projectId);
-  if (!project) {
+  const projectExists = await Project.exists({ _id: projectId });
+  if (!projectExists) {
     throw new ApiError(404, "Project not found");
   }
 
@@ -181,16 +185,17 @@ const createSubTask = asyncHandler(async (req, res) => {
   const { projectId, taskId } = req.params;
   const { title } = req.body;
 
-  const project = await Project.findById(projectId);
-  if (!project) {
+  const [projectExists, taskExists] = await Promise.all([
+    Project.exists({ _id: projectId }),
+    Task.exists({
+      _id: taskId,
+      project: new mongoose.Types.ObjectId(projectId),
+    }),
+  ]);
+  if (!projectExists) {
     throw new ApiError(404, "Project not found");
   }
-
-  const task = await Task.findOne({
-    _id: taskId,
-    project: new mongoose.Types.ObjectId(projectId),
-  });
-  if (!task) {
+  if (!taskExists) {
     throw new ApiError(404, "Task not found");
   }
 
@@ -206,17 +211,18 @@ const createSubTask = asyncHandler(async (req, res) => {
 });
 
 const findSubtaskInProject = async (projectId, subTaskId) => {
-  const project = await Project.findById(projectId);
-  if (!project) {
+  const [projectExists, existingSubtask] = await Promise.all([
+    Project.exists({ _id: projectId }),
+    Subtask.findById(subTaskId).select("_id task").lean(),
+  ]);
+  if (!projectExists) {
     throw new ApiError(404, "Project not found");
   }
-
-  const existingSubtask = await Subtask.findById(subTaskId);
   if (!existingSubtask) {
     throw new ApiError(404, "Subtask not found");
   }
 
-  const task = await Task.findOne({
+  const task = await Task.exists({
     _id: existingSubtask.task,
     project: new mongoose.Types.ObjectId(projectId),
   });

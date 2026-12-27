@@ -3,6 +3,7 @@ import { AnimatePresence, motion as Motion } from "motion/react";
 import { AlertCircleIcon, PlusIcon } from "../icons";
 import { BASE_TRANSITION } from "../../utils/motion";
 import {
+  getCachedTasks,
   getTasks,
   createTask,
   updateTask,
@@ -22,8 +23,9 @@ import NewTaskForm from "./tasks/NewTaskForm";
 import TaskCard from "./tasks/TaskCard";
 
 const TasksTab = ({ projectId, members, userRole }) => {
-  const [tasks, setTasks] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const cachedTasks = getCachedTasks(projectId);
+  const [tasks, setTasks] = useState(() => cachedTasks || []);
+  const [loading, setLoading] = useState(() => cachedTasks === null);
   const [error, setError] = useState("");
   const [expandedTask, setExpandedTask] = useState(null);
   const [taskDetails, setTaskDetails] = useState({});
@@ -37,17 +39,17 @@ const TasksTab = ({ projectId, members, userRole }) => {
 
   const canManage = ["admin", "project_admin"].includes(userRole);
 
-  const loadTasks = useCallback(async () => {
+  const loadTasks = useCallback(async (force = false) => {
     try {
-      setLoading(true);
-      const res = await getTasks(projectId);
+      setLoading((prev) => (force ? prev : tasks.length === 0));
+      const res = await getTasks(projectId, { force });
       setTasks(Array.isArray(res?.data) ? res.data : []);
     } catch {
       setError("Unable to load tasks");
     } finally {
       setLoading(false);
     }
-  }, [projectId]);
+  }, [projectId, tasks.length]);
 
   useEffect(() => {
     let active = true;
@@ -106,7 +108,7 @@ const TasksTab = ({ projectId, members, userRole }) => {
       );
       await createTask(projectId, payload);
       setShowNewTask(false);
-      await loadTasks();
+      await loadTasks(true);
       toast.success("Task created");
       return true;
     } catch (err) {
