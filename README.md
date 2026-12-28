@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="client/public/assets/dashboard.webp" alt="Projectub dashboard preview" width="100%" />
+  <img src="client/public/assets/dashboard-preview.webp" alt="Projectub dashboard preview" width="100%" />
 </p>
 
 <p align="center">
@@ -97,10 +97,3 @@ Detailed documentation lives in `/docs`:
 Additional project references:
 
 - **[PRD.md](PRD.md):** Product requirements and calendar specification.
-- **[DESIGN.md](DESIGN.md):** Visual design language and tokens.
-
----
-
-## License
-
-ISC (Author: Rohit Singh)
